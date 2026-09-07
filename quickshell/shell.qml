@@ -1,3 +1,4 @@
+import "./overlay"
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -5,7 +6,7 @@ import QtQuick
 ShellRoot {
     id: root
 
-    property bool isBarHidden: true
+    property bool isBarHidden: false
 
     PanelWindow {
         id: mainWindow
@@ -13,26 +14,36 @@ ShellRoot {
         anchors {top: true; left: true; right: true}
 
         implicitHeight: Screen.height
-        WlrLayershell.exclusiveZone: isBarHidden ? 0: 30
-        WlrLayershell.layer: WlrLayer.Bottom
+        WlrLayershell.exclusiveZone: isBarHidden ? 0: 36
+        WlrLayershell.layer: island.isExpanded ? WlrLayer.Top : WlrLayer.Bottom
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         color: "transparent"
 
         Rectangle {
             id: frame
 
-            property int frameWidth: 0
+            property int frameThickness: 0
 
             anchors.fill: parent
-            anchors.margins: frameWidth - border.width
+            anchors.margins: frameThickness - border.width
             color: "transparent"
-            radius: 40 + frameWidth
+            radius: 40 + frameThickness
             antialiasing: true
             border {
-                color: '#000000'
+                color: "black"
                 width: radius / 2
                 pixelAligned: false
             }
+        }
+        
+        DynamicIsland {
+            id: island
+
+            visible: !isBarHidden
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: 10
         }
     }
 }
