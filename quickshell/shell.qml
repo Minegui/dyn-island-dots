@@ -1,5 +1,4 @@
 import "./overlay"
-import "../theme"
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -12,13 +11,19 @@ ShellRoot {
     PanelWindow {
         id: mainWindow
 
-        anchors {top: true; left: true; right: true}
+        anchors {
+            top: true
+            left: true
+            right: true
+        }
 
-        implicitHeight: Screen.height
-        WlrLayershell.exclusiveZone: isBarHidden ? 0: 36
-        WlrLayershell.layer: island.isExpanded ? WlrLayer.Top : WlrLayer.Bottom
+        implicitHeight: screen.height
+        exclusiveZone: root.isBarHidden ? 0 : 36
+        WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         color: "transparent"
+
+        mask: Region {}
 
         Rectangle {
             id: frame
@@ -36,11 +41,33 @@ ShellRoot {
                 pixelAligned: false
             }
         }
-        
+    }
+
+    PanelWindow {
+        id: islandWindow
+
+        screen: mainWindow.screen
+        anchors {
+            top: true
+            left: true
+            right: true
+        }
+        implicitHeight: Math.ceil(island.height + island.anchors.topMargin)
+        visible: !root.isBarHidden
+
+        WlrLayershell.layer: island.state != "volume" ? WlrLayer.Top : WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+
+        mask: Region {
+            item: islandWindow.visible && island.state !== "volume" ? island : null
+            radius: island.radius
+        }
+
         DynamicIsland {
             id: island
-
-            visible: !isBarHidden
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
