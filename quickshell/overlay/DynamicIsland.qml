@@ -6,25 +6,118 @@ import QtQuick.Layouts
 Rectangle {
     id: island
 
+    // Keep shell.qml's layer selection in sync with every non-compact state.
+    readonly property bool isExpanded: state !== "" && state !== "compact"
 
-    property bool isExpanded: mouseArea.containsMouse || (typeof timeMouseArea !== "undefined" && timeMouseArea.containsMouse) || (typeof dateMouseArea !== "undefined" && dateMouseArea.containsMouse)
+    property int notificationDuration: 5000
+    property int volumeDuration: 2000
+    property string notificationTitle: ""
+    property string notificationBody: ""
+    property real volumeLevel: 0
+    property bool volumeMuted: false
+
+    // Entry points for future notification/audio services. Volume uses 0..1.
+    function showNotification(title: string, body: string): void {
+        notificationTitle = title;
+        notificationBody = body;
+        notificationTimer.restart();
+    }
+
+    function showVolume(value: real, muted: bool): void {
+        if (!isFinite(value))
+            return;
+
+        volumeLevel = Math.max(0, Math.min(1, value));
+        volumeMuted = muted;
+        volumeTimer.restart();
+    }
+
+    function dismissContext(): void {
+        notificationTimer.stop();
+        volumeTimer.stop();
+    }
 
     color: Colors.colBg0_h
-    height: isExpanded ? 64 : 36
-    width: isExpanded ? 540 : collapsedContent.contentWidth + 36
-    radius: isExpanded ? 22 : 18
+    height: 36
+    width: collapsedContent.contentWidth + 36
+    radius: 18
+    clip: true
 
     border.color: '#88111212'
     border.width: 1
 
-    Behavior on height { NumberAnimation { duration: 350; easing.type: Easing.OutQuart } }
-    Behavior on width  { NumberAnimation { duration: 350; easing.type: Easing.OutQuart } }
-    Behavior on radius { NumberAnimation { duration: 350; easing.type: Easing.OutQuart } }
+    // The first matching `when` wins: notification > volume > hover > compact.
+    // Add future contexts above the hover and compact fallback states.
+    states: [
+        State {
+            name: "notification"
+            when: notificationTimer.running
+            PropertyChanges {
+                island {
+                    width: 420
+                    height: 96
+                    radius: 22
+                }
+            }
+            PropertyChanges {
+                notificationContent.opacity: 1
+            }
+        },
+        State {
+            name: "volume"
+            when: volumeTimer.running
+            PropertyChanges {
+                island {
+                    width: 280
+                    height: 64
+                    radius: 22
+                }
+            }
+            PropertyChanges {
+                volumeContent.opacity: 1
+            }
+        },
+        State {
+            name: "expanded"
+            when: islandHover.hovered
+            PropertyChanges {
+                island {
+                    width: 540
+                    height: 64
+                    radius: 22
+                }
+            }
+            PropertyChanges {
+                expandedContent.opacity: 1
+            }
+        },
+        State {
+            name: "compact"
+            when: true
+            PropertyChanges {
+                collapsedContent.opacity: 1
+            }
+        }
+    ]
 
-    MouseArea {
-        id: mouseArea
-        anchors.fill: parent
-        hoverEnabled: true
+    transitions: Transition {
+        from: "*"
+        to: "*"
+        NumberAnimation {
+            target: island
+            properties: "width,height,radius"
+            duration: 350
+            easing.type: Easing.OutQuart
+        }
+        NumberAnimation {
+            targets: [collapsedContent, expandedContent, notificationContent, volumeContent]
+            property: "opacity"
+            duration: 200
+        }
+    }
+
+    HoverHandler {
+        id: islandHover
     }
 
     Item {
@@ -34,6 +127,9 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 36
+        opacity: 0
+        visible: opacity > 0
+        enabled: island.state === "compact"
 
         property real contentWidth: collapsedClockText.implicitWidth * 2
 
@@ -41,10 +137,6 @@ Rectangle {
             id: collapsedClockText
             anchors.centerIn: parent
             text: Qt.formatDateTime(clock.date, "hh:mm")
-
-            opacity: isExpanded ? 0.0 : 1.0
-            visible: opacity > 0.0
-            Behavior on opacity { NumberAnimation { duration: 200 } }
 
             color: Colors.colFg0
             font {
@@ -57,16 +149,13 @@ Rectangle {
 
     Item {
         id: expandedContent
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: 72
+        anchors.fill: parent
         anchors.leftMargin: 16
         anchors.rightMargin: 16
 
-        opacity: isExpanded ? 1.0 : 0.0
+        opacity: 0
         visible: opacity > 0.0
-        Behavior on opacity { NumberAnimation { duration: 200} }
+        enabled: island.state === "expanded"
 
         Item {
             id: centerSection
@@ -78,37 +167,131 @@ Rectangle {
                 spacing: 0
 
                 Text {
-                        id: clockText
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Qt.formatDateTime(clock.date, "hh:mm")
-                        color: Colors.colFg0
-                        font {
-                            family: "SF Pro Display"
-                            pixelSize: 24
-                            weight: 700
-                        }
+                    id: clockText
+                    Layout.alignment: Qt.AlignHCenter
+                    text: Qt.formatDateTime(clock.date, "hh:mm")
+                    color: Colors.colFg0
+                    font {
+                        family: "SF Pro Display"
+                        pixelSize: 24
+                        weight: 700
                     }
+                }
 
                 Text {
-                        id: dateText
-                        Layout.alignment: Qt.AlignHCenter
+                    id: dateText
+                    Layout.alignment: Qt.AlignHCenter
 
-                        property var weekdays: [ "dom", "seg", "ter", "qua", "qui", "sex", "sáb" ]
-                        property var months: [ "jan", "fev", "mar", "abr","mai", "jun", "jul", "ago", "set", "out", "nov", "dez" ]
+                    property var weekdays: ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"]
+                    property var months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
-                        text: weekdays[clock.date.getDay()] + ", " +
-                        clock.date.getDate() + " de " +
-                        months[clock.date.getMonth()]
+                    text: weekdays[clock.date.getDay()] + ", " + clock.date.getDate() + " de " + months[clock.date.getMonth()]
 
-                        color: Colors.colFg4
-                        font {
-                            family: "SF Pro Display"
-                            pixelSize: 11
-                            weight: 500
-                        }
+                    color: Colors.colFg4
+                    font {
+                        family: "SF Pro Display"
+                        pixelSize: 11
+                        weight: 500
                     }
+                }
             }
         }
+    }
+
+    Item {
+        id: notificationContent
+        anchors.fill: parent
+        anchors.margins: 16
+        opacity: 0
+        visible: opacity > 0
+        enabled: island.state === "notification"
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 4
+
+            Text {
+                Layout.fillWidth: true
+                text: island.notificationTitle
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: Colors.colFg0
+                font {
+                    family: "SF Pro Display"
+                    pixelSize: 14
+                    weight: 700
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: island.notificationBody
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                color: Colors.colFg4
+                font {
+                    family: "SF Pro Display"
+                    pixelSize: 12
+                }
+            }
+        }
+    }
+
+    Item {
+        id: volumeContent
+        anchors.fill: parent
+        anchors.margins: 16
+        opacity: 0
+        visible: opacity > 0
+        enabled: island.state === "volume"
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 8
+
+            Text {
+                Layout.fillWidth: true
+                text: island.volumeMuted ? "Sem som" : "Volume · " + Math.round(island.volumeLevel * 100) + "%"
+                color: Colors.colFg0
+                font {
+                    family: "SF Pro Display"
+                    pixelSize: 14
+                    weight: 600
+                }
+            }
+
+            Rectangle {
+                id: volumeTrack
+                Layout.fillWidth: true
+                implicitHeight: 4
+                radius: 2
+                color: Colors.colBg2
+
+                Rectangle {
+                    width: volumeTrack.width * (island.volumeMuted ? 0 : island.volumeLevel)
+                    height: volumeTrack.height
+                    radius: volumeTrack.radius
+                    color: Colors.colFg0
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 100
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Timer {
+        id: notificationTimer
+        interval: Math.max(1, island.notificationDuration)
+    }
+
+    Timer {
+        id: volumeTimer
+        interval: Math.max(1, island.volumeDuration)
     }
 
     SystemClock {
