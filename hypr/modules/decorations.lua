@@ -12,8 +12,8 @@ hl.config({
         border_size = 1,
 
         col = {
-            active_border   = "rgb(45403d)",
-            inactive_border = "rgba(45403d99)",
+            active_border   = "rgb(282828)",
+            inactive_border = "rgba(28282899)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -33,9 +33,9 @@ hl.config({
 
         shadow = {
             enabled      = true,
-            range        = 20,
+            range        = 28,
             render_power = 3,
-            color        = "0xee0a0a0a",
+            color        = "0x890a0a0a",
         },
 
         blur = {
