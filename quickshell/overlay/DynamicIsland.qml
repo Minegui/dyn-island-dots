@@ -1,5 +1,6 @@
 import "../theme"
 import Quickshell
+import Quickshell.Services.Pipewire
 import QtQuick
 import QtQuick.Layouts
 
@@ -16,18 +17,44 @@ Rectangle {
     property real volumeLevel: 0
     property bool volumeMuted: false
 
-    // Entry points for future notification/audio services. Volume uses 0..1.
+    readonly property PwNode audioSink: Pipewire.defaultAudioSink
+
+    // Do not keep displaying the previous device's volume after a sink change.
+    onAudioSinkChanged: {
+        if (volumeTimer)
+            volumeTimer.stop();
+    }
+
+    PwObjectTracker {
+        objects: [island.audioSink]
+    }
+
+    Connections {
+        id: audioChanges
+        // Wait for initial device data; connecting alone must not open the OSD.
+        target: island.audioSink && island.audioSink.ready ? island.audioSink.audio : null
+
+        function onVolumeChanged() {
+            island.showVolume(audioChanges.target.volume, audioChanges.target.muted);
+        }
+
+        function onMutedChanged() {
+            island.showVolume(audioChanges.target.volume, audioChanges.target.muted);
+        }
+    }
+
     function showNotification(title: string, body: string): void {
         notificationTitle = title;
         notificationBody = body;
         notificationTimer.restart();
     }
 
+    // Volume is normalized: 1 means 100%; amplified outputs may exceed it.
     function showVolume(value: real, muted: bool): void {
         if (!isFinite(value))
             return;
 
-        volumeLevel = Math.max(0, Math.min(1, value));
+        volumeLevel = Math.max(0, value);
         volumeMuted = muted;
         volumeTimer.restart();
     }
@@ -46,23 +73,9 @@ Rectangle {
     border.color: '#88111212'
     border.width: 1
 
-    // The first matching `when` wins: notification > volume > hover > compact.
+    // The first matching `when` wins: volume > notification > hover > compact.
     // Add future contexts above the hover and compact fallback states.
     states: [
-        State {
-            name: "notification"
-            when: notificationTimer.running
-            PropertyChanges {
-                island {
-                    width: 420
-                    height: 96
-                    radius: 22
-                }
-            }
-            PropertyChanges {
-                notificationContent.opacity: 1
-            }
-        },
         State {
             name: "volume"
             when: volumeTimer.running
@@ -75,6 +88,20 @@ Rectangle {
             }
             PropertyChanges {
                 volumeContent.opacity: 1
+            }
+        },
+        State {
+            name: "notification"
+            when: notificationTimer.running
+            PropertyChanges {
+                island {
+                    width: 420
+                    height: 96
+                    radius: 22
+                }
+            }
+            PropertyChanges {
+                notificationContent.opacity: 1
             }
         },
         State {
@@ -270,7 +297,7 @@ Rectangle {
                 color: Colors.colBg2
 
                 Rectangle {
-                    width: volumeTrack.width * (island.volumeMuted ? 0 : island.volumeLevel)
+                    width: volumeTrack.width * (island.volumeMuted ? 0 : Math.min(1, island.volumeLevel))
                     height: volumeTrack.height
                     radius: volumeTrack.radius
                     color: Colors.colFg0
