@@ -8,6 +8,8 @@ ShellRoot {
 
     property bool isBarHidden: false
 
+    VolumeOsd {}
+
     PanelWindow {
         id: mainWindow
 
