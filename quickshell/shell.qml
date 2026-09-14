@@ -2,7 +2,6 @@ import "./overlay"
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
-import QtQuick.Effects
 
 ShellRoot {
     id: root

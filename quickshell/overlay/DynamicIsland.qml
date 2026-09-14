@@ -76,6 +76,9 @@ Rectangle {
     // Add future contexts above the hover and compact fallback states.
     states: [
         State {
+            name: "launcher"
+        },
+        State {
             name: "volume"
             when: volumeTimer.running
             PropertyChanges {
@@ -275,13 +278,15 @@ Rectangle {
 
         RowLayout {
             anchors.centerIn: parent
-            spacing: 4
+            spacing: 10
 
             Text {
                 readonly property var icons: ["volume_mute", "volume_down", "volume_up"]
 
                 text: island.volumeMuted ? "no_sound" : icons[Math.min(Math.floor(island.volumeLevel * 3), icons.length - 1)]
-                Layout.minimumWidth: 25
+                Layout.alignment: Qt.AlignHCenter
+                Layout.minimumWidth: 20
+                Layout.maximumWidth: 20
                 color: island.volumeMuted ? Colors.colBrightRed : Colors.colFg0
                 font {
                     family: "Material Symbols Rounded"
@@ -292,7 +297,7 @@ Rectangle {
             
             Rectangle {
                 id: volumeTrack
-                width: 120
+                width: 90
                 implicitHeight: 5
                 radius: width / 2
                 color: Colors.colBg2
@@ -305,9 +310,24 @@ Rectangle {
                     Behavior on width {
                         NumberAnimation {
                             duration: 150
+                            easing: Easing.OutCubic
                         }
                     }
                 }
+            }
+
+            Text {
+                text: Math.round((island.volumeMuted ? 0 : island.volumeLevel) * 100) + "%"
+                Layout.alignment: Qt.AlignHCenter
+                Layout.minimumWidth: 25
+                Layout.maximumWidth: 25
+                color: island.volumeMuted ? Colors.colFg4 : Colors.colFg0
+                font {
+                    family: "SF Pro Display"
+                    pixelSize: 14
+                    weight: 700
+                }
+                Behavior on color { ColorAnimation { duration: 120 } }
             }
         }
     }
