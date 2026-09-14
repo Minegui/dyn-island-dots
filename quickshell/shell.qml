@@ -1,13 +1,21 @@
 import "./overlay"
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
-import QtQuick.Effects
 
 ShellRoot {
     id: root
 
     property bool isBarHidden: false
+
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { island.toggleLauncher(); }
+        function open(): void { island.openLauncher(); }
+        function close(): void { island.closeLauncher(); }
+        function isOpen(): bool { return island.launcherOpen; }
+    }
 
     PanelWindow {
         id: mainWindow
@@ -53,18 +61,33 @@ ShellRoot {
             left: true
             right: true
         }
-        implicitHeight: Math.ceil(island.height + island.anchors.topMargin)
-        visible: !root.isBarHidden
+        implicitHeight: island.launcherOpen ? screen.height : Math.ceil(island.height + island.anchors.topMargin)
+        visible: !root.isBarHidden || island.launcherOpen
 
-        WlrLayershell.layer: island.state !== "volume" ? WlrLayer.Top : WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        // A fixed layer avoids remapping the surface as contexts change.
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: island.launcherOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
 
         mask: Region {
-            item: islandWindow.visible && island.state !== "volume" ? island : null
-            radius: island.radius
+            item: !islandWindow.visible ? null : island.launcherOpen ? outsideDismiss : island.state !== "volume" ? island : null
+            radius: island.launcherOpen ? 0 : island.radius
+        }
+
+        // Only the open launcher is modal. OSD input regions remain empty.
+        MouseArea {
+            id: outsideDismiss
+            anchors.fill: parent
+            enabled: island.launcherOpen
+            acceptedButtons: Qt.AllButtons
+            onPressed: mouse => {
+                // Padding inside the island must not behave like an outside click.
+                var point = island.mapFromItem(outsideDismiss, mouse.x, mouse.y);
+                if (!island.contains(point))
+                    island.closeLauncher();
+            }
         }
 
         DynamicIsland {
@@ -73,6 +96,8 @@ ShellRoot {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: 10
+            availableWidth: Math.max(1, islandWindow.width - 24)
+            availableHeight: Math.max(1, islandWindow.screen.height - 24)
         }
     }
 }

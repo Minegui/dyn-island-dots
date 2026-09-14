@@ -5,7 +5,7 @@
 -- Set programs that you use
 local terminal = "foot"
 local fileManager = "nautilus"
-local menu = "rofi -show drun"
+local menu = "qs ipc call launcher toggle"
 local browser = "zen-browser"
 
 ---------------------

@@ -7,8 +7,34 @@ import QtQuick.Layouts
 Rectangle {
     id: island
 
-    // Keep shell.qml's layer selection in sync with every non-compact state.
+    // Expose interaction state separately from the island's animated geometry.
     readonly property bool isExpanded: state !== "" && state !== "compact"
+    property bool launcherOpen: false
+    property real availableWidth: 640
+    property real availableHeight: 560
+    property bool suppressHover: false
+
+    function openLauncher(): void {
+        dismissContext();
+        launcherOpen = true;
+        launcherContent.focusSearch();
+    }
+
+    function closeLauncher(): void {
+        if (!launcherOpen)
+            return;
+        // Do not show an expired context or re-expand under the stationary mouse.
+        dismissContext();
+        suppressHover = islandHover.hovered;
+        launcherOpen = false;
+    }
+
+    function toggleLauncher(): void {
+        if (launcherOpen)
+            closeLauncher();
+        else
+            openLauncher();
+    }
 
     property int notificationDuration: 5000
     property int volumeDuration: 2000
@@ -72,9 +98,23 @@ Rectangle {
     border.color: '#88111212'
     border.width: 1
 
-    // The first matching `when` wins: volume > notification > hover > compact.
+    // The first matching `when` wins: launcher > volume > notification > hover > compact.
     // Add future contexts above the hover and compact fallback states.
     states: [
+        State {
+            name: "launcher"
+            when: island.launcherOpen
+            PropertyChanges {
+                island {
+                    width: Math.min(640, island.availableWidth)
+                    height: Math.min(560, island.availableHeight)
+                    radius: 28
+                }
+            }
+            PropertyChanges {
+                launcherContent.opacity: 1
+            }
+        },
         State {
             name: "volume"
             when: volumeTimer.running
@@ -105,7 +145,7 @@ Rectangle {
         },
         State {
             name: "expanded"
-            when: islandHover.hovered
+            when: islandHover.hovered && !island.suppressHover
             PropertyChanges {
                 island {
                     width: 540
@@ -136,7 +176,7 @@ Rectangle {
             easing.type: Easing.OutQuart
         }
         NumberAnimation {
-            targets: [collapsedContent, expandedContent, notificationContent, volumeContent]
+            targets: [collapsedContent, expandedContent, notificationContent, volumeContent, launcherContent]
             property: "opacity"
             duration: 200
         }
@@ -144,6 +184,10 @@ Rectangle {
 
     HoverHandler {
         id: islandHover
+        onHoveredChanged: {
+            if (!hovered)
+                island.suppressHover = false;
+        }
     }
 
     Item {
@@ -182,6 +226,36 @@ Rectangle {
         opacity: 0
         visible: opacity > 0.0
         enabled: island.state === "expanded"
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: 100
+            height: 36
+            radius: 18
+            color: launcherButton.containsMouse ? Colors.colBg2 : Colors.colBg1
+
+            Text {
+                anchors.centerIn: parent
+                text: "Aplicativos"
+                color: Colors.colFg0
+                font.family: "SF Pro Display"
+                font.pixelSize: 12
+                font.weight: 600
+            }
+
+            Accessible.role: Accessible.Button
+            Accessible.name: "Abrir aplicativos"
+            Accessible.onPressAction: island.openLauncher()
+
+            MouseArea {
+                id: launcherButton
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: island.openLauncher()
+            }
+        }
 
         Item {
             id: centerSection
@@ -310,6 +384,15 @@ Rectangle {
                 }
             }
         }
+    }
+
+    Launcher {
+        id: launcherContent
+        anchors.fill: parent
+        active: island.launcherOpen
+        opacity: 0
+        visible: active || opacity > 0
+        onCloseRequested: island.closeLauncher()
     }
 
     Timer {
