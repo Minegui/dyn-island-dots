@@ -1,4 +1,3 @@
-
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
@@ -9,23 +8,42 @@
 -- Example window rules that are useful
 
 hl.window_rule({
-    -- Ignore maximize requests from all apps. You'll probably like this.
-    name  = "suppress-maximize-events",
-    match = { class = ".*" },
+	-- Ignore maximize requests from all apps. You'll probably like this.
+	name = "suppress-maximize-events",
+	match = { class = ".*" },
 
-    suppress_event = "maximize",
+	suppress_event = "maximize",
 })
 
 hl.window_rule({
-    -- Fix some dragging issues with XWayland
-    name  = "fix-xwayland-drags",
-    match = {
-        class      = "^$",
-        title      = "^$",
-        xwayland   = true,
-        float      = true,
-        fullscreen = false,
-        pin        = false,
-    },
-    no_focus = true,
+	-- Fix some dragging issues with XWayland
+	name = "fix-xwayland-drags",
+	match = {
+		class = "^$",
+		title = "^$",
+		xwayland = true,
+		float = true,
+		fullscreen = false,
+		pin = false,
+	},
+	no_focus = true,
 })
+
+hl.window_rule({
+	-- prevent opacity stacking
+	match = { class = "zen" },
+	opacity = "1.0 override",
+})
+
+hl.window_rule({
+	-- prevent opacity stacking
+	match = { class = "foot" },
+	opacity = "1.0 override",
+})
+
+hl.window_rule({
+	match = { fullscreen = true },
+	opacity = "1.0 override",
+})
+
+hl.window_rule({ match = { float = true, xwayland = false }, center = true })

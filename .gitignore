@@ -1,0 +1,15 @@
+# Ignorar tudo
+*
+
+!.gitignore
+
+!fish/
+!foot/
+!hypr/
+!quickshel/
+!fish/**
+!foot/**
+!hypr/**
+!quickshel/**
+!starship.toml
+

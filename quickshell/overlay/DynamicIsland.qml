@@ -31,7 +31,6 @@ Rectangle {
 
     Connections {
         id: audioChanges
-        // Wait for initial device data; connecting alone must not open the OSD.
         target: island.audioSink && island.audioSink.ready ? island.audioSink.audio : null
 
         function onVolumeChanged() {
@@ -81,7 +80,7 @@ Rectangle {
             when: volumeTimer.running
             PropertyChanges {
                 island {
-                    width: volumeContent.contentWidth + 36
+                    width: 230
                     height: 36
                     radius: 18
                 }
@@ -274,17 +273,15 @@ Rectangle {
         visible: opacity > 0
         enabled: island.state === "volume"
 
-        property real contentWidth: volumeSlider.implicitWidth
-
         RowLayout {
-            id: volumeSlider
             anchors.centerIn: parent
-            spacing: 8
+            spacing: 4
 
             Text {
                 readonly property var icons: ["volume_mute", "volume_down", "volume_up"]
-                
-                text: island.volumeMuted ? "no_sound" : icons[Math.min(Math.floor(island.volumeLevel * 3), icons.length)]
+
+                text: island.volumeMuted ? "no_sound" : icons[Math.min(Math.floor(island.volumeLevel * 3), icons.length - 1)]
+                Layout.minimumWidth: 25
                 color: island.volumeMuted ? Colors.colBrightRed : Colors.colFg0
                 font {
                     family: "Material Symbols Rounded"
@@ -292,7 +289,7 @@ Rectangle {
                     weight: 600
                 }
             }
-
+            
             Rectangle {
                 id: volumeTrack
                 width: 120
@@ -304,7 +301,7 @@ Rectangle {
                     width: volumeTrack.width * (island.volumeMuted ? 0 : Math.min(1, island.volumeLevel))
                     height: volumeTrack.height
                     radius: volumeTrack.radius
-                    color: Colors.colBrightAqua
+                    color: island.volumeMuted ? Colors.colBrightRed : Colors.colBrightBlue
                     Behavior on width {
                         NumberAnimation {
                             duration: 150

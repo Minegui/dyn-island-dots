@@ -2,6 +2,7 @@ import "./overlay"
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Effects
 
 ShellRoot {
     id: root
@@ -55,7 +56,7 @@ ShellRoot {
         implicitHeight: Math.ceil(island.height + island.anchors.topMargin)
         visible: !root.isBarHidden
 
-        WlrLayershell.layer: island.state != "volume" ? WlrLayer.Top : WlrLayer.Overlay
+        WlrLayershell.layer: island.state !== "volume" ? WlrLayer.Top : WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         exclusionMode: ExclusionMode.Ignore
