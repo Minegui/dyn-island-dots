@@ -176,41 +176,13 @@ FocusScope {
         anchors.margins: 20
         spacing: 12
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 10
-
-            Text {
-                Layout.fillWidth: true
-                text: "Aplicativos"
-                color: Colors.colFg0
-                font.family: "SF Pro Display"
-                font.pixelSize: 22
-                font.weight: 700
-                elide: Text.ElideRight
-            }
-
-            Text {
-                text: launcher.results.length
-                color: Colors.colFg4
-                font.family: "SF Pro Display"
-                font.pixelSize: 13
-            }
-
-            IconButton {
-                text: "close"
-                accessibleLabel: "Fechar (Esc)"
-                onClicked: launcher.closeRequested()
-            }
-        }
-
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 46
             radius: 16
             color: Colors.colBg0
             border.width: 1
-            border.color: searchField.activeFocus ? Colors.colBrightBlue : Colors.colBg2
+            border.color: Colors.colBg0_s
 
             RowLayout {
                 anchors.fill: parent
@@ -220,7 +192,7 @@ FocusScope {
 
                 Text {
                     text: launcher.hasSymbolFont ? "search" : "⌕"
-                    color: Colors.colBrightBlue
+                    color: Colors.colFg0
                     font.family: launcher.hasSymbolFont ? "Material Symbols Rounded" : "Sans Serif"
                     font.pixelSize: 22
                 }
@@ -258,59 +230,6 @@ FocusScope {
             }
         }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-
-            Repeater {
-                model: ["Todos", "Favoritos"]
-                delegate: Button {
-                    id: filterButton
-                    required property int index
-                    required property string modelData
-                    readonly property bool selected: launcher.favoritesOnly === (index === 1)
-                    implicitHeight: 30
-                    implicitWidth: label.implicitWidth + 24
-                    focusPolicy: Qt.NoFocus
-                    Accessible.name: modelData
-                    Accessible.checkable: true
-                    Accessible.checked: selected
-                    ToolTip.visible: hovered
-                    ToolTip.text: index === 0 ? "Todos (Ctrl+1)" : "Favoritos (Ctrl+2)"
-                    ToolTip.delay: 600
-                    contentItem: Text {
-                        id: label
-                        text: filterButton.modelData
-                        font.family: "SF Pro Display"
-                        font.pixelSize: 12
-                        font.weight: 600
-                        color: filterButton.selected ? Colors.colBg0_h : Colors.colFg3
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Rectangle {
-                        radius: 15
-                        color: filterButton.selected ? Colors.colBrightBlue : filterButton.hovered ? Colors.colBg2 : Colors.colBg1
-                    }
-                    onClicked: {
-                        launcher.favoritesOnly = index === 1;
-                        launcher.focusSearch();
-                    }
-                }
-            }
-
-            Text {
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignRight
-                text: "★ favoritos · recentes primeiro"
-                visible: launcher.width >= 480 && !searchField.text.length
-                color: Colors.colFg4
-                font.family: "SF Pro Display"
-                font.pixelSize: 11
-                elide: Text.ElideRight
-            }
-        }
-
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -339,9 +258,7 @@ FocusScope {
                     width: Math.max(0, ListView.view.width - 12)
                     height: 60
                     radius: 15
-                    color: selected ? Colors.colBg1 : rowMouse.containsMouse ? Colors.colBg0 : "transparent"
-                    border.width: 1
-                    border.color: selected ? Colors.colBrightBlue : "transparent"
+                    color: selected ? Colors.colBg0_s : rowMouse.containsMouse ? Colors.colBg0 : "transparent"
 
                     Accessible.role: Accessible.ListItem
                     Accessible.name: modelData.name
@@ -470,16 +387,6 @@ FocusScope {
             color: Colors.colBrightRed
             font.family: "SF Pro Display"
             font.pixelSize: 12
-        }
-
-        Text {
-            Layout.fillWidth: true
-            text: launcher.width >= 480 ? "↑ ↓ navegar    Enter abrir    Ctrl+D favoritar    Esc fechar" : "↑ ↓ navegar · Enter abrir · Esc fechar"
-            color: Colors.colFg4
-            font.family: "SF Pro Display"
-            font.pixelSize: 11
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
         }
     }
 }

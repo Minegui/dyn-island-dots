@@ -61,11 +61,14 @@ ShellRoot {
             left: true
             right: true
         }
-        implicitHeight: island.launcherOpen ? screen.height : Math.ceil(island.height + island.anchors.topMargin)
+        // Keep the layer-surface size stable while the island animates. Resizing
+        // a top-anchored layer on every animation frame makes the compositor
+        // remap the surface and produces tearing/jumps around the island.
+        implicitHeight: screen.height
         visible: !root.isBarHidden || island.launcherOpen
 
         // A fixed layer avoids remapping the surface as contexts change.
-        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.keyboardFocus: island.launcherOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         exclusionMode: ExclusionMode.Ignore
@@ -101,3 +104,4 @@ ShellRoot {
         }
     }
 }
+

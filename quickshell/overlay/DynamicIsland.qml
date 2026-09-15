@@ -93,7 +93,11 @@ Rectangle {
     height: 36
     width: collapsedContent.contentWidth + 36
     radius: 18
-    clip: true
+    antialiasing: true
+
+    // Let the centered island move through fractional pixels while it grows.
+    // This avoids the one-pixel jumps caused by rounding the center position.
+    anchors.alignWhenCentered: false
 
     border.color: '#88111212'
     border.width: 1
@@ -167,18 +171,36 @@ Rectangle {
     ]
 
     transitions: Transition {
+        id: islandTransition
         from: "*"
         to: "*"
-        NumberAnimation {
-            target: island
-            properties: "width,height,radius"
-            duration: 350
-            easing.type: Easing.OutQuart
-        }
-        NumberAnimation {
-            targets: [collapsedContent, expandedContent, notificationContent, volumeContent, launcherContent]
-            property: "opacity"
-            duration: 200
+        ParallelAnimation {
+            NumberAnimation {
+                target: island
+                properties: "width,height,radius"
+                duration: 350
+                easing.type: Easing.OutCubic
+            }
+
+            // Hide the old content before the capsule changes shape, then
+            // reveal the new content after the geometry has settled. Rendering
+            // both layouts while the item is only partially expanded causes
+            // clipped text and icons to flash at the edges.
+            SequentialAnimation {
+                NumberAnimation {
+                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent]
+                    property: "opacity"
+                    to: 0
+                    duration: 80
+                    easing.type: Easing.InQuad
+                }
+                NumberAnimation {
+                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent]
+                    property: "opacity"
+                    duration: 90
+                    easing.type: Easing.OutQuad
+                }
+            }
         }
     }
 
@@ -226,36 +248,6 @@ Rectangle {
         opacity: 0
         visible: opacity > 0.0
         enabled: island.state === "expanded"
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            width: 100
-            height: 36
-            radius: 18
-            color: launcherButton.containsMouse ? Colors.colBg2 : Colors.colBg1
-
-            Text {
-                anchors.centerIn: parent
-                text: "Aplicativos"
-                color: Colors.colFg0
-                font.family: "SF Pro Display"
-                font.pixelSize: 12
-                font.weight: 600
-            }
-
-            Accessible.role: Accessible.Button
-            Accessible.name: "Abrir aplicativos"
-            Accessible.onPressAction: island.openLauncher()
-
-            MouseArea {
-                id: launcherButton
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: island.openLauncher()
-            }
-        }
 
         Item {
             id: centerSection
@@ -380,7 +372,7 @@ Rectangle {
                     color: island.volumeMuted ? Colors.colBrightRed : Colors.colBrightBlue
                     Behavior on width {
                         NumberAnimation {
-                            duration: 150
+                            duration: 250
                             easing: Easing.OutCubic
                         }
                     }
@@ -427,3 +419,4 @@ Rectangle {
         precision: SystemClock.Minutes
     }
 }
+
