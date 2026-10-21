@@ -8,7 +8,7 @@ hl.config({
 		gaps_in = 8,
 		gaps_out = 20,
 
-		border_size = 1,
+		border_size = 0,
 
 		col = {
 			active_border = "rgb(282828)",

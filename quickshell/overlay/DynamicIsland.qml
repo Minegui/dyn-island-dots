@@ -89,7 +89,7 @@ Rectangle {
         volumeTimer.stop();
     }
 
-    color: Colors.colBg0_h
+    color: Colors.colBg_h
     height: 36
     width: collapsedContent.contentWidth + 36
     radius: 18
@@ -99,7 +99,7 @@ Rectangle {
     // This avoids the one-pixel jumps caused by rounding the center position.
     anchors.alignWhenCentered: false
 
-    border.color: '#88111212'
+    border.color: Colors.colBg1
     border.width: 1
 
     // The first matching `when` wins: launcher > volume > notification > hover > compact.

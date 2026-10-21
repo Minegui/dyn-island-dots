@@ -36,13 +36,19 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "spotify-music-workspace",
+	match = { class = "Spotify" },
+	workspace = "special:music",
+})
+
+hl.window_rule({
 	-- prevent opacity stacking
 	match = { class = "foot" },
 	opacity = "1.0 override",
 })
 
 hl.window_rule({
-	match = { fullscreen = true },
+	match = { fullscreen_state_client = 1 },
 	opacity = "1.0 override",
 })
 

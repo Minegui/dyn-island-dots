@@ -180,7 +180,7 @@ FocusScope {
             Layout.fillWidth: true
             implicitHeight: 46
             radius: 16
-            color: Colors.colBg0
+            color: Colors.colBg0_h
             border.width: 1
             border.color: Colors.colBg0_s
 
@@ -258,7 +258,7 @@ FocusScope {
                     width: Math.max(0, ListView.view.width - 12)
                     height: 60
                     radius: 15
-                    color: selected ? Colors.colBg0_s : rowMouse.containsMouse ? Colors.colBg0 : "transparent"
+                    color: selected ? Colors.colBg0 : rowMouse.containsMouse ? Colors.colBg0_h : "transparent"
 
                     Accessible.role: Accessible.ListItem
                     Accessible.name: modelData.name
@@ -300,7 +300,7 @@ FocusScope {
                                 anchors.fill: parent
                                 visible: appIcon.status !== Image.Ready
                                 radius: 10
-                                color: Colors.colBg2
+                                color: Colors.colBg0
                                 Text {
                                     anchors.centerIn: parent
                                     text: appRow.modelData.name.charAt(0).toUpperCase()
