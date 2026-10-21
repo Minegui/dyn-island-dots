@@ -1,5 +1,5 @@
-import "../../components"
-import "../../theme"
+import qs.components
+import qs.theme
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts

@@ -1,4 +1,4 @@
-import "../theme"
+import qs.theme
 import QtQuick
 import QtQuick.Controls
 

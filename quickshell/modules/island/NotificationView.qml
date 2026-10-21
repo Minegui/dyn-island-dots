@@ -1,5 +1,5 @@
-import "../../services"
-import "../../theme"
+import qs.services
+import qs.theme
 import QtQuick
 import QtQuick.Layouts
 

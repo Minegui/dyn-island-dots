@@ -5,7 +5,7 @@
 -- Set programs that you use
 local terminal = "foot"
 local fileManager = "nautilus"
-local menu = "qs -p ~/Projetos/Playground/quickshell/config/quickshell/ ipc call launcher toggle"
+local menu = "qs ipc call launcher toggle"
 local browser = "zen-browser"
 
 ---------------------

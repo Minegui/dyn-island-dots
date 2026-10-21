@@ -1,7 +1,7 @@
-import "./modules/frame"
-import "./modules/island"
-import "./services"
+import qs.modules.frame
+import qs.modules.island
 import Quickshell
+import Quickshell.Io
 
 // Entry point only: wires services and top-level windows together.
 //   services/  state and logic, no visuals
@@ -13,8 +13,13 @@ ShellRoot {
 
     property bool isBarHidden: false
 
-    LauncherIpc {
-        controller: islandWindow.dynamicIsland
+    // External control surface: `qs ipc call launcher <toggle|open|close|isOpen>`.
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { islandWindow.dynamicIsland.toggleLauncher(); }
+        function open(): void { islandWindow.dynamicIsland.openLauncher(); }
+        function close(): void { islandWindow.dynamicIsland.closeLauncher(); }
+        function isOpen(): bool { return islandWindow.dynamicIsland.launcherOpen; }
     }
 
     FrameWindow {

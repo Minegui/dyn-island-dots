@@ -1,6 +1,6 @@
-import "../../services"
-import "../../theme"
-import "../launcher"
+import qs.services
+import qs.theme
+import qs.modules.launcher
 import QtQuick
 
 // The island itself: owns the shape, the state machine and the transitions.

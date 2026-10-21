@@ -1,6 +1,6 @@
-import "../../components"
-import "../../services"
-import "../../theme"
+import qs.components
+import qs.services
+import qs.theme
 import QtQuick
 import QtQuick.Layouts
 
