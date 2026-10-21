@@ -1,9 +1,11 @@
-import "../theme"
-import Quickshell
-import Quickshell.Services.Pipewire
+import "../../services"
+import "../../theme"
+import "../launcher"
 import QtQuick
-import QtQuick.Layouts
 
+// The island itself: owns the shape, the state machine and the transitions.
+// What each state looks like lives in the *View files next to this one, and the
+// data they show comes from services/.
 Rectangle {
     id: island
 
@@ -13,6 +15,11 @@ Rectangle {
     property real availableWidth: 640
     property real availableHeight: 560
     property bool suppressHover: false
+
+    property int notificationDuration: 5000
+    property int volumeDuration: 2000
+    property real volumeLevel: 0
+    property bool volumeMuted: false
 
     function openLauncher(): void {
         dismissContext();
@@ -36,44 +43,6 @@ Rectangle {
             openLauncher();
     }
 
-    property int notificationDuration: 5000
-    property int volumeDuration: 2000
-    property string notificationTitle: ""
-    property string notificationBody: ""
-    property real volumeLevel: 0
-    property bool volumeMuted: false
-
-    readonly property PwNode audioSink: Pipewire.defaultAudioSink
-
-    // Do not keep displaying the previous device's volume after a sink change.
-    onAudioSinkChanged: {
-        if (volumeTimer)
-            volumeTimer.stop();
-    }
-
-    PwObjectTracker {
-        objects: [island.audioSink]
-    }
-
-    Connections {
-        id: audioChanges
-        target: island.audioSink && island.audioSink.ready ? island.audioSink.audio : null
-
-        function onVolumeChanged() {
-            island.showVolume(audioChanges.target.volume, audioChanges.target.muted);
-        }
-
-        function onMutedChanged() {
-            island.showVolume(audioChanges.target.volume, audioChanges.target.muted);
-        }
-    }
-
-    function showNotification(title: string, body: string): void {
-        notificationTitle = title;
-        notificationBody = body;
-        notificationTimer.restart();
-    }
-
     // Volume is normalized: 1 means 100%; amplified outputs may exceed it.
     function showVolume(value: real, muted: bool): void {
         if (!isFinite(value))
@@ -87,6 +56,28 @@ Rectangle {
     function dismissContext(): void {
         notificationTimer.stop();
         volumeTimer.stop();
+    }
+
+    Connections {
+        target: Audio
+
+        // Do not keep displaying the previous device's volume after a sink change.
+        function onSinkChanged() {
+            if (volumeTimer)
+                volumeTimer.stop();
+        }
+
+        function onAdjusted(volume, muted) {
+            island.showVolume(volume, muted);
+        }
+    }
+
+    Connections {
+        target: Notifications
+
+        function onShown() {
+            notificationTimer.restart();
+        }
     }
 
     color: Colors.colBg_h
@@ -212,7 +203,7 @@ Rectangle {
         }
     }
 
-    Item {
+    CompactView {
         id: collapsedContent
 
         anchors.top: parent.top
@@ -222,24 +213,9 @@ Rectangle {
         opacity: 0
         visible: opacity > 0
         enabled: island.state === "compact"
-
-        property real contentWidth: collapsedClockText.implicitWidth * 2
-
-        Text {
-            id: collapsedClockText
-            anchors.centerIn: parent
-            text: Qt.formatDateTime(clock.date, "hh:mm")
-
-            color: Colors.colFg0
-            font {
-                family: "SF Pro Display"
-                pixelSize: 16
-                weight: 600
-            }
-        }
     }
 
-    Item {
+    ExpandedView {
         id: expandedContent
         anchors.fill: parent
         anchors.leftMargin: 16
@@ -248,151 +224,26 @@ Rectangle {
         opacity: 0
         visible: opacity > 0.0
         enabled: island.state === "expanded"
-
-        Item {
-            id: centerSection
-            anchors.centerIn: parent
-
-            ColumnLayout {
-                id: clockView
-                anchors.centerIn: parent
-                spacing: 0
-
-                Text {
-                    id: clockText
-                    Layout.alignment: Qt.AlignHCenter
-                    text: Qt.formatDateTime(clock.date, "hh:mm")
-                    color: Colors.colFg0
-                    font {
-                        family: "SF Pro Display"
-                        pixelSize: 24
-                        weight: 700
-                    }
-                }
-
-                Text {
-                    id: dateText
-                    Layout.alignment: Qt.AlignHCenter
-
-                    property var weekdays: ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"]
-                    property var months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
-
-                    text: weekdays[clock.date.getDay()] + ", " + clock.date.getDate() + " de " + months[clock.date.getMonth()]
-
-                    color: Colors.colFg4
-                    font {
-                        family: "SF Pro Display"
-                        pixelSize: 11
-                        weight: 500
-                    }
-                }
-            }
-        }
     }
 
-    Item {
+    NotificationView {
         id: notificationContent
         anchors.fill: parent
         anchors.margins: 16
         opacity: 0
         visible: opacity > 0
         enabled: island.state === "notification"
-
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 4
-
-            Text {
-                Layout.fillWidth: true
-                text: island.notificationTitle
-                textFormat: Text.PlainText
-                elide: Text.ElideRight
-                color: Colors.colFg0
-                font {
-                    family: "SF Pro Display"
-                    pixelSize: 14
-                    weight: 700
-                }
-            }
-
-            Text {
-                Layout.fillWidth: true
-                text: island.notificationBody
-                textFormat: Text.PlainText
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-                color: Colors.colFg4
-                font {
-                    family: "SF Pro Display"
-                    pixelSize: 12
-                }
-            }
-        }
     }
 
-    Item {
+    VolumeView {
         id: volumeContent
         anchors.fill: parent
         anchors.margins: 16
+        level: island.volumeLevel
+        muted: island.volumeMuted
         opacity: 0
         visible: opacity > 0
         enabled: island.state === "volume"
-
-        RowLayout {
-            anchors.centerIn: parent
-            spacing: 10
-
-            Text {
-                readonly property var icons: ["volume_mute", "volume_down", "volume_up"]
-
-                text: island.volumeMuted ? "no_sound" : icons[Math.min(Math.floor(island.volumeLevel * 3), icons.length - 1)]
-                Layout.alignment: Qt.AlignHCenter
-                Layout.minimumWidth: 20
-                Layout.maximumWidth: 20
-                color: island.volumeMuted ? Colors.colBrightRed : Colors.colFg0
-                font {
-                    family: "Material Symbols Rounded"
-                    pixelSize: 20
-                    weight: 600
-                }
-            }
-            
-            Rectangle {
-                id: volumeTrack
-                width: 90
-                implicitHeight: 5
-                radius: width / 2
-                color: Colors.colBg2
-
-                Rectangle {
-                    width: volumeTrack.width * (island.volumeMuted ? 0 : Math.min(1, island.volumeLevel))
-                    height: volumeTrack.height
-                    radius: volumeTrack.radius
-                    color: island.volumeMuted ? Colors.colBrightRed : Colors.colBrightBlue
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: 250
-                            easing: Easing.OutCubic
-                        }
-                    }
-                }
-            }
-
-            Text {
-                text: Math.round((island.volumeMuted ? 0 : island.volumeLevel) * 100) + "%"
-                Layout.alignment: Qt.AlignHCenter
-                Layout.minimumWidth: 25
-                Layout.maximumWidth: 25
-                color: island.volumeMuted ? Colors.colFg4 : Colors.colFg0
-                font {
-                    family: "SF Pro Display"
-                    pixelSize: 14
-                    weight: 700
-                }
-                Behavior on color { ColorAnimation { duration: 120 } }
-            }
-        }
     }
 
     Launcher {
@@ -413,10 +264,4 @@ Rectangle {
         id: volumeTimer
         interval: Math.max(1, island.volumeDuration)
     }
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
-    }
 }
-
