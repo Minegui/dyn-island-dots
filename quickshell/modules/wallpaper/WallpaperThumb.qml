@@ -26,7 +26,13 @@ ClippingRectangle {
 
     signal clicked()
 
-    readonly property real distance: slot - position
+    readonly property real distance: {
+        var d = slot - position;
+        if (count > 1) {
+            d = ((d + count / 2) % count + count) % count - count / 2;
+        }
+        return d;
+    }
     // 1 on the selected item, 0 from one slot away onwards.
     readonly property real proximity: Math.max(0, 1 - Math.abs(distance))
     readonly property real offset: distance * (smallWidth + gap) + (distance < 0 ? -1 : 1) * Math.min(Math.abs(distance), 1) * (bigWidth - smallWidth) / 2

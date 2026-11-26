@@ -41,28 +41,48 @@ FocusScope {
         });
     }
 
+    function wrapIndex(index: int): int {
+        return ((index % count) + count) % count;
+    }
+
     function select(index: int, animate: bool): void {
         slide.stop();
-        if (!count) {
+        if (!count || index < 0) {
             currentIndex = -1;
             position = 0;
             return;
         }
-        var target = Math.max(0, Math.min(count - 1, index));
-        if (target !== currentIndex)
+        var wrapped = wrapIndex(index);
+        if (wrapped !== currentIndex)
             Wallpapers.clearError();
-        currentIndex = target;
+        currentIndex = wrapped;
+
         if (animate) {
-            slide.to = target;
+            slide.to = wrapped;
             slide.start();
         } else {
-            position = target;
+            position = wrapped;
         }
     }
 
     function move(delta: int): void {
-        if (count)
-            select((currentIndex < 0 ? 0 : currentIndex) + delta, true);
+        if (!count)
+            return;
+        var baseIndex = currentIndex < 0 ? 0 : currentIndex;
+        var nextIndex = wrapIndex(baseIndex + delta);
+
+        // Quanto falta para a animação atual chegar ao destino (ou 0 se estiver parada)
+        var remaining = slide.running ? (slide.to - view.position) : 0;
+        var startPos = slide.running ? view.position : baseIndex;
+        var targetPos = startPos + remaining + delta;
+
+        slide.stop();
+        if (nextIndex !== currentIndex)
+            Wallpapers.clearError();
+        currentIndex = nextIndex;
+        view.position = startPos;
+        slide.to = targetPos;
+        slide.start();
     }
 
     // Start on the wallpaper that was applied last, or the first one.
@@ -97,14 +117,6 @@ FocusScope {
             move(1);
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_H || event.key === Qt.Key_Backtab || (event.key === Qt.Key_Tab && shift)) {
             move(-1);
-        } else if (event.key === Qt.Key_PageDown) {
-            move(5);
-        } else if (event.key === Qt.Key_PageUp) {
-            move(-5);
-        } else if (event.key === Qt.Key_Home) {
-            select(0, true);
-        } else if (event.key === Qt.Key_End) {
-            select(count - 1, true);
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             if (!event.isAutoRepeat)
                 applySelected();
@@ -140,8 +152,12 @@ FocusScope {
         id: slide
         target: view
         property: "position"
-        duration: 260
+        duration: 220
         easing.type: Easing.OutCubic
+        onStopped: {
+            if (view.count > 0)
+                view.position = view.wrapIndex(view.position);
+        }
     }
 
     Connections {
