@@ -6,6 +6,7 @@
 local terminal = "foot"
 local fileManager = "pcmanfm"
 local menu = "qs ipc call launcher toggle"
+local wallpaperMenu = "qs ipc call wallpaper toggle"
 local browser = "zen-browser"
 
 ---------------------
@@ -55,6 +56,7 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + Space", toggle_float)
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(wallpaperMenu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))

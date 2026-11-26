@@ -20,7 +20,7 @@ Rectangle {
     width: Math.max(0, ListView.view.width - 12)
     height: 60
     radius: 15
-    color: selected ? Colors.alpha(Colors.colBg0, 0.8) : rowMouse.containsMouse ? Colors.alpha(Colors.colBg0_h, 0.8) : "transparent"
+    color: selected ? Colors.alpha(Colors.colBg0, 0.6) : rowMouse.containsMouse ? Colors.alpha(Colors.colBg0, 0.3) : "transparent"
 
     Accessible.role: Accessible.ListItem
     Accessible.name: modelData.name

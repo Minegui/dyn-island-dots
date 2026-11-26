@@ -70,6 +70,6 @@ hl.layer_rule({
 	name = "quickshell-blur-rule",
 	match = { namespace = "quickshell.*" },
 	blur = true,
-	xray = true,
+	xray = false,
 	ignore_alpha = 0.5,
 })

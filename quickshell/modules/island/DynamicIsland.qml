@@ -1,6 +1,7 @@
 import qs.services
 import qs.theme
 import qs.modules.launcher
+import qs.modules.wallpaper
 import qs.components
 import QtQuick
 
@@ -15,6 +16,9 @@ Rectangle {
     // Expose interaction state separately from the island's animated geometry.
     readonly property bool isExpanded: state !== "" && state !== "compact"
     property bool launcherOpen: false
+    property bool wallpaperOpen: false
+    // The launcher and the wallpaper picker take keyboard focus and dismiss on outside clicks.
+    readonly property bool modalOpen: launcherOpen || wallpaperOpen
     property bool userExpanded: false
     property real availableWidth: 640
     property real availableHeight: 560
@@ -35,6 +39,7 @@ Rectangle {
 
     function openLauncher(): void {
         dismissContext();
+        wallpaperOpen = false;
         launcherOpen = true;
         launcherContent.focusSearch();
     }
@@ -53,6 +58,28 @@ Rectangle {
             closeLauncher();
         else
             openLauncher();
+    }
+
+    function openWallpaper(): void {
+        dismissContext();
+        launcherOpen = false;
+        wallpaperOpen = true;
+    }
+
+    function closeWallpaper(): void {
+        if (!wallpaperOpen)
+            return;
+        // Same as closeLauncher: no expired context and no re-expanding under the mouse.
+        dismissContext();
+        suppressHover = islandHover.containsMouse;
+        wallpaperOpen = false;
+    }
+
+    function toggleWallpaper(): void {
+        if (wallpaperOpen)
+            closeWallpaper();
+        else
+            openWallpaper();
     }
 
     // Volume is normalized: 1 means 100%; amplified outputs may exceed it.
@@ -129,7 +156,7 @@ Rectangle {
     border.color: Colors.alpha(Colors.colBg0, 0.6)
     border.width: 1
 
-    // The first matching `when` wins: launcher > volume > notification > hover > compact.
+    // The first matching `when` wins: launcher > wallpaper > volume > notification > hover > compact.
     // Add future contexts above the hover and compact fallback states.
     states: [
         State {
@@ -144,6 +171,20 @@ Rectangle {
             }
             PropertyChanges {
                 launcherContent.opacity: 1
+            }
+        },
+        State {
+            name: "wallpaper"
+            when: island.wallpaperOpen
+            PropertyChanges {
+                island {
+                    width: Math.min(720, island.availableWidth)
+                    height: Math.min(260, island.availableHeight)
+                    radius: 28
+                }
+            }
+            PropertyChanges {
+                wallpaperContent.opacity: 1
             }
         },
         State {
@@ -222,14 +263,14 @@ Rectangle {
             // clipped text and icons to flash at the edges.
             SequentialAnimation {
                 NumberAnimation {
-                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent]
+                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent, wallpaperContent]
                     property: "opacity"
                     to: 0
                     duration: 80
                     easing.type: Easing.InQuad
                 }
                 NumberAnimation {
-                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent]
+                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent, wallpaperContent]
                     property: "opacity"
                     duration: 90
                     easing.type: Easing.OutQuad
@@ -302,6 +343,15 @@ Rectangle {
         opacity: 0
         visible: active || opacity > 0
         onCloseRequested: island.closeLauncher()
+    }
+
+    WallpaperView {
+        id: wallpaperContent
+        anchors.fill: parent
+        active: island.wallpaperOpen
+        opacity: 0
+        visible: active || opacity > 0
+        onCloseRequested: island.closeWallpaper()
     }
 
     Timer {

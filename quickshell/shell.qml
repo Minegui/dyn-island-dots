@@ -22,6 +22,15 @@ ShellRoot {
         function isOpen(): bool { return islandWindow.dynamicIsland.launcherOpen; }
     }
 
+    // `qs ipc call wallpaper <toggle|open|close|isOpen>`.
+    IpcHandler {
+        target: "wallpaper"
+        function toggle(): void { islandWindow.dynamicIsland.toggleWallpaper(); }
+        function open(): void { islandWindow.dynamicIsland.openWallpaper(); }
+        function close(): void { islandWindow.dynamicIsland.closeWallpaper(); }
+        function isOpen(): bool { return islandWindow.dynamicIsland.wallpaperOpen; }
+    }
+
     FrameWindow {
         id: frameWindow
         barHidden: root.isBarHidden
