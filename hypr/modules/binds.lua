@@ -4,7 +4,7 @@
 
 -- Set programs that you use
 local terminal = "foot"
-local fileManager = "nautilus"
+local fileManager = "pcmanfm"
 local menu = "qs ipc call launcher toggle"
 local browser = "zen-browser"
 
@@ -14,6 +14,35 @@ local browser = "zen-browser"
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
+local function toggle_float()
+	hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+
+	local w = hl.get_active_window()
+
+	if not w then
+		return
+	end
+	if w[1] then
+		w = w[1]
+	end
+
+	local m = hl.get_active_monitor()
+	if not m then
+		return
+	end
+	if m[1] then
+		m = m[1]
+	end
+
+	local width = math.ceil(m.width * 0.5)
+	local height = math.ceil((m.height - 33) * 0.5)
+
+	if w.floating then
+		hl.dispatch(hl.dsp.window.resize({ x = width, y = height }))
+		hl.dispatch(hl.dsp.window.center())
+	end
+end
+
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
@@ -21,10 +50,11 @@ hl.bind(
 	mainMod .. " + SHIFT + P",
 	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
 )
+hl.bind(mainMod .. " + CTRL + SHIFT + R", hl.dsp.exec_cmd("qs kill; sleep .1; qs"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + Space", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + SUPER_L", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + Space", toggle_float)
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
@@ -59,9 +89,13 @@ end
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
--- Example special workspace (scratchpad)
+-- Music Workspace
 hl.bind(mainMod .. " + M", hl.dsp.workspace.toggle_special("music"))
-hl.bind(mainMod .. " + SHIFT + M", hl.dsp.window.move({ workspace = "special:music" }))
+-- hl.bind(mainMod .. " + SHIFT + M", hl.dsp.window.move({ workspace = "special:music" }))
+
+-- Discord Workspace
+hl.bind(mainMod .. " + D", hl.dsp.workspace.toggle_special("discord"))
+hl.bind(mainMod .. " + SHIFT + D", hl.dsp.window.move({ workspace = "special:discord" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse:276", hl.dsp.focus({ workspace = "e+1" }))
@@ -87,7 +121,7 @@ hl.bind(
 	{ locked = true, repeating = true }
 )
 hl.bind(
-	mainMod .. " + CTRL + M",
+	mainMod .. " + SHIFT + M",
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
 	{ locked = true, repeating = true }
 )
@@ -137,6 +171,8 @@ hl.bind("SUPER + F1", function()
 		decoration = {
 			shadow = { enabled = false },
 			blur = { enabled = false },
+			glow = { enabled = false },
+			wobble = { enabled = false },
 			rounding = 0,
 			active_opacity = 1.0,
 			inactive_opacity = 1.0,

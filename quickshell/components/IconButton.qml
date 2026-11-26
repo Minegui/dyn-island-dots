@@ -23,8 +23,10 @@ ToolButton {
         color: button.checked ? Colors.colBrightYellow : Colors.colFg3
         font.family: Fonts.hasSymbols ? Fonts.symbols : "Sans Serif"
         font.pixelSize: 21
+        font.variableAxes: !Font.hasSymbols ? { "FILL": button.checked ? 1 : 0 } : undefined
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
     }
 
     background: Rectangle {

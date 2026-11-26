@@ -8,11 +8,11 @@ hl.config({
 		gaps_in = 8,
 		gaps_out = 20,
 
-		border_size = 0,
+		border_size = 1,
 
 		col = {
-			active_border = "rgb(282828)",
-			inactive_border = "rgba(28282899)",
+			active_border = "rgba(28282899)",
+			inactive_border = "rgba(28282844)",
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -34,14 +34,27 @@ hl.config({
 			enabled = true,
 			range = 28,
 			render_power = 3,
-			color = "0x890a0a0a",
+			color = "0x89111111",
+		},
+
+		glow = {
+			enabled = false,
+			color = "rgba(ebdbb222)",
+			range = 100,
+			render_power = 4,
+		},
+
+		wobble = {
+			enabled = true,
 		},
 
 		blur = {
 			enabled = true,
 
-			size = 10,
+			size = 8,
 			passes = 2,
+
+			xray = true,
 
 			brightness = 0.8,
 			contrast = 2,

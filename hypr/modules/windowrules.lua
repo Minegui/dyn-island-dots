@@ -42,8 +42,20 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "discord-workspace",
+	match = { class = "vesktop" },
+	workspace = "special:discord",
+})
+
+hl.window_rule({
 	-- prevent opacity stacking
 	match = { class = "foot" },
+	opacity = "1.0 override",
+})
+
+hl.window_rule({
+	-- prevent opacity stacking
+	match = { class = "com.mitchellh.ghostty" },
 	opacity = "1.0 override",
 })
 
@@ -53,3 +65,11 @@ hl.window_rule({
 })
 
 hl.window_rule({ match = { float = true, xwayland = false }, center = true })
+
+hl.layer_rule({
+	name = "quickshell-blur-rule",
+	match = { namespace = "quickshell.*" },
+	blur = true,
+	xray = true,
+	ignore_alpha = 0.5,
+})

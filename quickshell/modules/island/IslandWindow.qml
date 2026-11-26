@@ -28,21 +28,23 @@ PanelWindow {
     color: "transparent"
 
     mask: Region {
-        item: !window.visible ? null : island.launcherOpen ? outsideDismiss : island.state !== "volume" ? island : null
-        radius: island.launcherOpen ? 0 : island.radius
+        item: !window.visible ? null : (island.launcherOpen || island.state === "expanded") ? outsideDismiss : island.state !== "volume" ? island : null
+        radius: island.isExpanded ? 0 : island.radius
     }
 
     // Only the open launcher is modal. OSD input regions remain empty.
     MouseArea {
         id: outsideDismiss
         anchors.fill: parent
-        enabled: island.launcherOpen
+        enabled: island.isExpanded
         acceptedButtons: Qt.AllButtons
         onPressed: mouse => {
             // Padding inside the island must not behave like an outside click.
             var point = island.mapFromItem(outsideDismiss, mouse.x, mouse.y);
-            if (!island.contains(point))
+            if (!island.contains(point)){
                 island.closeLauncher();
+                island.closeExpand();
+            }
         }
     }
 
@@ -51,7 +53,7 @@ PanelWindow {
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 10
+        anchors.topMargin: margin
         availableWidth: Math.max(1, window.width - 24)
         availableHeight: Math.max(1, window.screen.height - 24)
     }

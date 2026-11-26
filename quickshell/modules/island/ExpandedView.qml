@@ -7,11 +7,12 @@ import QtQuick.Layouts
 Item {
     id: view
 
-    Item {
+    RowLayout {
         anchors.centerIn: parent
+        spacing: 7
 
         ColumnLayout {
-            anchors.centerIn: parent
+            Layout.alignment: Qt.AlignHCenter
             spacing: 0
 
             Text {

@@ -1,6 +1,7 @@
 import qs.services
 import qs.theme
 import qs.modules.launcher
+import qs.components
 import QtQuick
 
 // The island itself: owns the shape, the state machine and the transitions.
@@ -9,12 +10,23 @@ import QtQuick
 Rectangle {
     id: island
 
+    Shadow {}
+
     // Expose interaction state separately from the island's animated geometry.
     readonly property bool isExpanded: state !== "" && state !== "compact"
     property bool launcherOpen: false
+    property bool userExpanded: false
     property real availableWidth: 640
     property real availableHeight: 560
     property bool suppressHover: false
+    property int margin: (islandHover.containsMouse && !isExpanded) ? 15 : 10
+
+    Behavior on margin {
+      NumberAnimation {
+        duration: 300
+        easing.type: Easing.InOutCubic
+      }
+    }
 
     property int notificationDuration: 5000
     property int volumeDuration: 2000
@@ -32,7 +44,7 @@ Rectangle {
             return;
         // Do not show an expired context or re-expand under the stationary mouse.
         dismissContext();
-        suppressHover = islandHover.hovered;
+        suppressHover = islandHover.containsMouse;
         launcherOpen = false;
     }
 
@@ -56,6 +68,22 @@ Rectangle {
     function dismissContext(): void {
         notificationTimer.stop();
         volumeTimer.stop();
+        closeExpand();
+    }
+
+    function openExpand() {
+        userExpanded = true;
+    }
+
+    function closeExpand() {
+        userExpanded = false;
+    }
+
+    function toggleExpand() {
+        if (userExpanded)
+            closeExpand()
+        else
+            openExpand()
     }
 
     Connections {
@@ -80,9 +108,17 @@ Rectangle {
         }
     }
 
-    color: Colors.colBg_h
+    Connections {
+        target: Workspaces
+
+        function onActiveIdChanged() {
+            workspaceTimer.restart();
+        }
+    }
+
+    color: Colors.alpha(Colors.colBg_h, 0.8)
     height: 36
-    width: collapsedContent.contentWidth + 36
+    width: collapsedContent.contentWidth + 54
     radius: 18
     antialiasing: true
 
@@ -90,7 +126,7 @@ Rectangle {
     // This avoids the one-pixel jumps caused by rounding the center position.
     anchors.alignWhenCentered: false
 
-    border.color: Colors.colBg1
+    border.color: Colors.alpha(Colors.colBg0, 0.6)
     border.width: 1
 
     // The first matching `when` wins: launcher > volume > notification > hover > compact.
@@ -140,7 +176,7 @@ Rectangle {
         },
         State {
             name: "expanded"
-            when: islandHover.hovered && !island.suppressHover
+            when: island.userExpanded
             PropertyChanges {
                 island {
                     width: 540
@@ -155,6 +191,13 @@ Rectangle {
         State {
             name: "compact"
             when: true
+            PropertyChanges {
+                island {
+                    height: 36
+                    width: collapsedContent.contentWidth + 54
+                    radius: 18
+                }
+            }
             PropertyChanges {
                 collapsedContent.opacity: 1
             }
@@ -195,20 +238,26 @@ Rectangle {
         }
     }
 
-    HoverHandler {
+    MouseArea {
         id: islandHover
-        onHoveredChanged: {
-            if (!hovered)
+        hoverEnabled: true
+        anchors.fill: parent
+        cursorShape: island.state === "compact" ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onContainsMouseChanged: {
+            if (!containsMouse)
                 island.suppressHover = false;
+        }
+        onClicked: {
+            if (island.state === "compact") {
+                island.toggleExpand()
+            }
         }
     }
 
     CompactView {
         id: collapsedContent
 
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.fill: parent
         height: 36
         opacity: 0
         visible: opacity > 0

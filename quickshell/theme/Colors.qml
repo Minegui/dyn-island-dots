@@ -32,4 +32,8 @@ QtObject {
     readonly property color colBrightPurple: "#d3869b"
     readonly property color colBrightAqua:   "#8ec07c"
     readonly property color colBrightGray:   "#928374"
+
+    function alpha(baseColor, alphaValue) {
+      return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alphaValue);
+    }
 }

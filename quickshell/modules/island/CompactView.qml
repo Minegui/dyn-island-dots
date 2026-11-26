@@ -1,23 +1,29 @@
 import qs.services
 import qs.theme
 import QtQuick
+import QtQuick.Layouts
 
 // Idle state: just the clock.
 Item {
-    id: view
+  id: view
 
-    property real contentWidth: label.implicitWidth * 2
+  property real contentWidth: label.implicitWidth * 2
+
+  RowLayout {
+    anchors.centerIn: parent
+    spacing: 7
 
     Text {
-        id: label
-        anchors.centerIn: parent
-        text: Clock.time
+      id: label
+      text: Clock.time
 
-        color: Colors.colFg0
-        font {
-            family: Fonts.sans
-            pixelSize: 16
-            weight: 600
-        }
+      Layout.alignment: Qt.AlignHCenter
+      color: Colors.colFg0
+      font {
+        family: Fonts.sans
+        pixelSize: 16
+        weight: 600
+      }
     }
+  }
 }
