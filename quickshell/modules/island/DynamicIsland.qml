@@ -401,6 +401,7 @@ Rectangle {
         opacity: 0
         visible: active || opacity > 0
         enabled: island.state === "powermenu"
+        onCloseRequested: island.closePowerMenu()
     }
 
     Timer {
