@@ -45,6 +45,7 @@ PanelWindow {
                 island.closeLauncher();
                 island.closeWallpaper();
                 island.closeExpand();
+                island.closePowerMenu();
             }
         }
     }

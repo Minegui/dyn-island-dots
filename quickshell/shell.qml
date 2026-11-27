@@ -31,6 +31,14 @@ ShellRoot {
         function isOpen(): bool { return islandWindow.dynamicIsland.wallpaperOpen; }
     }
 
+    IpcHandler {
+        target: "powermenu"
+        function toggle(): void { islandWindow.dynamicIsland.togglePowerMenu(); }
+        function open(): void { islandWindow.dynamicIsland.openPowerMenu(); }
+        function close(): void { islandWindow.dynamicIsland.closePowerMenu(); }
+        function isOpen(): bool { return islandWindow.dynamicIsland.powerMenuOpen; }
+    }
+
     FrameWindow {
         id: frameWindow
         barHidden: root.isBarHidden

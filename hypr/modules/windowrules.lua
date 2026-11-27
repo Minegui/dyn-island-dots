@@ -54,12 +54,6 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	-- prevent opacity stacking
-	match = { class = "com.mitchellh.ghostty" },
-	opacity = "1.0 override",
-})
-
-hl.window_rule({
 	match = { fullscreen_state_client = 1 },
 	opacity = "1.0 override",
 })

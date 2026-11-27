@@ -17,8 +17,9 @@ Rectangle {
     readonly property bool isExpanded: state !== "" && state !== "compact"
     property bool launcherOpen: false
     property bool wallpaperOpen: false
+    property bool powerMenuOpen: false
     // The launcher and the wallpaper picker take keyboard focus and dismiss on outside clicks.
-    readonly property bool modalOpen: launcherOpen || wallpaperOpen
+    readonly property bool modalOpen: launcherOpen || wallpaperOpen || powerMenuOpen
     property bool userExpanded: false
     property real availableWidth: 640
     property real availableHeight: 560
@@ -40,6 +41,7 @@ Rectangle {
     function openLauncher(): void {
         dismissContext();
         wallpaperOpen = false;
+        powerMenuOpen = false;
         launcherOpen = true;
         launcherContent.focusSearch();
     }
@@ -60,9 +62,33 @@ Rectangle {
             openLauncher();
     }
 
+    function openPowerMenu(): void {
+        dismissContext();
+        launcherOpen = false;
+        wallpaperOpen = false;
+        powerMenuOpen = true;
+    }
+
+    function closePowerMenu(): void {
+        if (!powerMenuOpen)
+            return;
+        // Same as closeLauncher: no expired context and no re-expanding under the mouse.
+        dismissContext();
+        suppressHover = islandHover.containsMouse;
+        powerMenuOpen = false;
+    }
+
+    function togglePowerMenu(): void {
+        if (powerMenuOpen)
+            closePowerMenu();
+        else
+            openPowerMenu();
+    }
+
     function openWallpaper(): void {
         dismissContext();
         launcherOpen = false;
+        powerMenuOpen = false;
         wallpaperOpen = true;
     }
 
@@ -171,6 +197,20 @@ Rectangle {
             }
             PropertyChanges {
                 launcherContent.opacity: 1
+            }
+        },
+        State {
+            name: "powermenu"
+            when: island.powerMenuOpen
+            PropertyChanges {
+                island {
+                    width: powerContent.contentWidth + 28
+                    height: powerContent.contentHeight + 28
+                    radius: 28
+                }
+            }
+            PropertyChanges {
+                powerContent.opacity: 1
             }
         },
         State {
@@ -352,6 +392,15 @@ Rectangle {
         opacity: 0
         visible: active || opacity > 0
         onCloseRequested: island.closeWallpaper()
+    }
+
+    PowerView {
+        id: powerContent
+        anchors.fill: parent
+        active: island.powerMenuOpen
+        opacity: 0
+        visible: active || opacity > 0
+        enabled: island.state === "powermenu"
     }
 
     Timer {
