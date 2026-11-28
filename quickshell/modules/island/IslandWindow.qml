@@ -32,7 +32,7 @@ PanelWindow {
         radius: island.isExpanded ? 0 : island.radius
     }
 
-    // Only the open launcher and wallpaper picker are modal. OSD input regions remain empty.
+    // Only the open modal (launcher, wallpaper picker, power menu) is modal. OSD input regions remain empty.
     MouseArea {
         id: outsideDismiss
         anchors.fill: parent
@@ -42,10 +42,8 @@ PanelWindow {
             // Padding inside the island must not behave like an outside click.
             var point = island.mapFromItem(outsideDismiss, mouse.x, mouse.y);
             if (!island.contains(point)){
-                island.closeLauncher();
-                island.closeWallpaper();
+                island.closeModal("");
                 island.closeExpand();
-                island.closePowerMenu();
             }
         }
     }

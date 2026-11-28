@@ -15,20 +15,24 @@ Rectangle {
 
     // Expose interaction state separately from the island's animated geometry.
     readonly property bool isExpanded: state !== "" && state !== "compact"
-    property bool launcherOpen: false
-    property bool wallpaperOpen: false
-    property bool powerMenuOpen: false
-    // The launcher and the wallpaper picker take keyboard focus and dismiss on outside clicks.
-    readonly property bool modalOpen: launcherOpen || wallpaperOpen || powerMenuOpen
+    // Name of the open modal ("launcher", "wallpaper", "powermenu", ...) or "" when none is open.
+    // Only one modal can be open at a time. To add a new one: add a State, a View below,
+    // and an IpcHandler in shell.qml; no new open/close/toggle functions are needed.
+    property string modal: ""
+    // Modals take keyboard focus and dismiss on outside clicks.
+    readonly property bool modalOpen: modal !== ""
+    readonly property bool launcherOpen: modal === "launcher"
+    readonly property bool wallpaperOpen: modal === "wallpaper"
+    readonly property bool powerMenuOpen: modal === "powermenu"
     property bool userExpanded: false
     property real availableWidth: 640
     property real availableHeight: 560
     property bool suppressHover: false
-    property int margin: (islandHover.containsMouse && !isExpanded) ? 15 : 10
+    property int margin: (islandHover.containsMouse || isExpanded) ? 24 : 16
 
     Behavior on margin {
       NumberAnimation {
-        duration: 300
+        duration: 250
         easing.type: Easing.InOutCubic
       }
     }
@@ -38,74 +42,26 @@ Rectangle {
     property real volumeLevel: 0
     property bool volumeMuted: false
 
-    function openLauncher(): void {
+    function openModal(name: string): void {
         dismissContext();
-        wallpaperOpen = false;
-        powerMenuOpen = false;
-        launcherOpen = true;
-        launcherContent.focusSearch();
+        modal = name;
     }
 
-    function closeLauncher(): void {
-        if (!launcherOpen)
+    // With a name, closes only if that modal is the open one.
+    function closeModal(name: string): void {
+        if (!modalOpen || (name !== "" && modal !== name))
             return;
         // Do not show an expired context or re-expand under the stationary mouse.
         dismissContext();
         suppressHover = islandHover.containsMouse;
-        launcherOpen = false;
+        modal = "";
     }
 
-    function toggleLauncher(): void {
-        if (launcherOpen)
-            closeLauncher();
+    function toggleModal(name: string): void {
+        if (modal === name)
+            closeModal(name);
         else
-            openLauncher();
-    }
-
-    function openPowerMenu(): void {
-        dismissContext();
-        launcherOpen = false;
-        wallpaperOpen = false;
-        powerMenuOpen = true;
-    }
-
-    function closePowerMenu(): void {
-        if (!powerMenuOpen)
-            return;
-        // Same as closeLauncher: no expired context and no re-expanding under the mouse.
-        dismissContext();
-        suppressHover = islandHover.containsMouse;
-        powerMenuOpen = false;
-    }
-
-    function togglePowerMenu(): void {
-        if (powerMenuOpen)
-            closePowerMenu();
-        else
-            openPowerMenu();
-    }
-
-    function openWallpaper(): void {
-        dismissContext();
-        launcherOpen = false;
-        powerMenuOpen = false;
-        wallpaperOpen = true;
-    }
-
-    function closeWallpaper(): void {
-        if (!wallpaperOpen)
-            return;
-        // Same as closeLauncher: no expired context and no re-expanding under the mouse.
-        dismissContext();
-        suppressHover = islandHover.containsMouse;
-        wallpaperOpen = false;
-    }
-
-    function toggleWallpaper(): void {
-        if (wallpaperOpen)
-            closeWallpaper();
-        else
-            openWallpaper();
+            openModal(name);
     }
 
     // Volume is normalized: 1 means 100%; amplified outputs may exceed it.
@@ -260,9 +216,9 @@ Rectangle {
             when: island.userExpanded
             PropertyChanges {
                 island {
-                    width: 540
-                    height: 64
-                    radius: 22
+                    width: 720
+                    height: 96
+                    radius: 28
                 }
             }
             PropertyChanges {
@@ -303,14 +259,14 @@ Rectangle {
             // clipped text and icons to flash at the edges.
             SequentialAnimation {
                 NumberAnimation {
-                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent, wallpaperContent]
+                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent, wallpaperContent, powerContent]
                     property: "opacity"
                     to: 0
                     duration: 80
                     easing.type: Easing.InQuad
                 }
                 NumberAnimation {
-                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent, wallpaperContent]
+                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent, wallpaperContent, powerContent]
                     property: "opacity"
                     duration: 90
                     easing.type: Easing.OutQuad
@@ -382,7 +338,7 @@ Rectangle {
         active: island.launcherOpen
         opacity: 0
         visible: active || opacity > 0
-        onCloseRequested: island.closeLauncher()
+        onCloseRequested: island.closeModal("launcher")
     }
 
     WallpaperView {
@@ -391,7 +347,7 @@ Rectangle {
         active: island.wallpaperOpen
         opacity: 0
         visible: active || opacity > 0
-        onCloseRequested: island.closeWallpaper()
+        onCloseRequested: island.closeModal("wallpaper")
     }
 
     PowerView {
@@ -401,7 +357,7 @@ Rectangle {
         opacity: 0
         visible: active || opacity > 0
         enabled: island.state === "powermenu"
-        onCloseRequested: island.closePowerMenu()
+        onCloseRequested: island.closeModal("powermenu")
     }
 
     Timer {

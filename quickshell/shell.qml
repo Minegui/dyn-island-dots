@@ -16,26 +16,27 @@ ShellRoot {
     // External control surface: `qs ipc call launcher <toggle|open|close|isOpen>`.
     IpcHandler {
         target: "launcher"
-        function toggle(): void { islandWindow.dynamicIsland.toggleLauncher(); }
-        function open(): void { islandWindow.dynamicIsland.openLauncher(); }
-        function close(): void { islandWindow.dynamicIsland.closeLauncher(); }
+        function toggle(): void { islandWindow.dynamicIsland.toggleModal("launcher"); }
+        function open(): void { islandWindow.dynamicIsland.openModal("launcher"); }
+        function close(): void { islandWindow.dynamicIsland.closeModal("launcher"); }
         function isOpen(): bool { return islandWindow.dynamicIsland.launcherOpen; }
     }
 
     // `qs ipc call wallpaper <toggle|open|close|isOpen>`.
     IpcHandler {
         target: "wallpaper"
-        function toggle(): void { islandWindow.dynamicIsland.toggleWallpaper(); }
-        function open(): void { islandWindow.dynamicIsland.openWallpaper(); }
-        function close(): void { islandWindow.dynamicIsland.closeWallpaper(); }
+        function toggle(): void { islandWindow.dynamicIsland.toggleModal("wallpaper"); }
+        function open(): void { islandWindow.dynamicIsland.openModal("wallpaper"); }
+        function close(): void { islandWindow.dynamicIsland.closeModal("wallpaper"); }
         function isOpen(): bool { return islandWindow.dynamicIsland.wallpaperOpen; }
     }
 
+    // `qs ipc call powermenu <toggle|open|close|isOpen>`.
     IpcHandler {
         target: "powermenu"
-        function toggle(): void { islandWindow.dynamicIsland.togglePowerMenu(); }
-        function open(): void { islandWindow.dynamicIsland.openPowerMenu(); }
-        function close(): void { islandWindow.dynamicIsland.closePowerMenu(); }
+        function toggle(): void { islandWindow.dynamicIsland.toggleModal("powermenu"); }
+        function open(): void { islandWindow.dynamicIsland.openModal("powermenu"); }
+        function close(): void { islandWindow.dynamicIsland.closeModal("powermenu"); }
         function isOpen(): bool { return islandWindow.dynamicIsland.powerMenuOpen; }
     }
 

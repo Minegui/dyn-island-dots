@@ -19,7 +19,7 @@ ClippingRectangle {
     property real bigWidth: 264
     property real gap: 16
     property real aspect: 9 / 16
-    property int loadRange: 5
+    property int loadRange: 3
 
     property string title: ""
     property url source

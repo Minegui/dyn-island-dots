@@ -16,7 +16,7 @@ PanelWindow {
     }
 
     implicitHeight: screen.height
-    exclusiveZone: barHidden ? 0 : 36
+    exclusiveZone: barHidden ? 0 : 48
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     color: "transparent"

@@ -2,6 +2,8 @@ import qs.services
 import qs.theme
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Services.Mpris
 
 // Hover state: large clock with the date underneath.
 Item {
@@ -20,9 +22,9 @@ Item {
                 text: Clock.time
                 color: Colors.colFg0
                 font {
-                    family: Fonts.sans
-                    pixelSize: 24
-                    weight: 700
+                    family: Fonts.title
+                    pixelSize: 32
+                    weight: 800
                 }
             }
 
@@ -32,8 +34,8 @@ Item {
                 color: Colors.colFg4
                 font {
                     family: Fonts.sans
-                    pixelSize: 11
-                    weight: 500
+                    pixelSize: 12
+                    weight: 600
                 }
             }
         }
