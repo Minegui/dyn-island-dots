@@ -28,9 +28,9 @@ Rectangle {
 
     implicitHeight: 46
     radius: 16
-    color: Colors.alpha(Colors.colBg0_h, 0.8)
+    color: Colors.alpha(Colors.colBg0_h, 0.4)
     border.width: 1
-    border.color: Colors.alpha(Colors.colBg0_s, 0.8)
+    border.color: Colors.alpha(Colors.colBg0_s, 0.6)
 
     RowLayout {
         anchors.fill: parent

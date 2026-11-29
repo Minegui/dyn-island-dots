@@ -14,7 +14,7 @@ Rectangle {
     Shadow {}
 
     // Expose interaction state separately from the island's animated geometry.
-    readonly property bool isExpanded: state !== "" && state !== "compact"
+    readonly property bool isExpanded: state !== "" && state !== "compact" && state !== "volume"
     // Name of the open modal ("launcher", "wallpaper", "powermenu", ...) or "" when none is open.
     // Only one modal can be open at a time. To add a new one: add a State, a View below,
     // and an IpcHandler in shell.qml; no new open/close/toggle functions are needed.
@@ -114,14 +114,6 @@ Rectangle {
 
         function onShown() {
             notificationTimer.restart();
-        }
-    }
-
-    Connections {
-        target: Workspaces
-
-        function onActiveIdChanged() {
-            workspaceTimer.restart();
         }
     }
 
@@ -304,8 +296,8 @@ Rectangle {
     ExpandedView {
         id: expandedContent
         anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 16
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
 
         opacity: 0
         visible: opacity > 0.0
