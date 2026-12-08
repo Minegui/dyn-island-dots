@@ -30,6 +30,8 @@ hl.config({
 		active_opacity = 0.80,
 		inactive_opacity = 0.80,
 
+		dim_special = 0.0,
+
 		shadow = {
 			enabled = true,
 			range = 28,
@@ -54,7 +56,7 @@ hl.config({
 			size = 8,
 			passes = 2,
 
-			xray = true,
+			xray = false,
 
 			brightness = 0.8,
 			contrast = 2,

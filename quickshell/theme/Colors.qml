@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    readonly property color colBg_h:         "#111314"
+    readonly property color colBg_h:         "#141617"
     readonly property color colBg0_h:        "#1d2021"
     readonly property color colBg0_s:        "#32302f"
     readonly property color colBg0:          "#282828"

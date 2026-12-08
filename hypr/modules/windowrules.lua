@@ -49,7 +49,13 @@ hl.window_rule({
 
 hl.window_rule({
 	-- prevent opacity stacking
-	match = { class = "foot" },
+	match = { class = "foot.*" },
+	opacity = "1.0 override",
+})
+
+hl.window_rule({
+	-- prevent opacity stacking
+	match = { class = "kitty.*" },
 	opacity = "1.0 override",
 })
 
@@ -66,4 +72,10 @@ hl.layer_rule({
 	blur = true,
 	xray = false,
 	ignore_alpha = 0.5,
+})
+
+hl.workspace_rule({
+	workspace = "s[true]",
+	gaps_out = 50,
+	gaps_in = 5,
 })

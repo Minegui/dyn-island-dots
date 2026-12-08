@@ -1,3 +1,5 @@
+//@ pragma NativeTextRendering
+
 import qs.modules.frame
 import qs.modules.island
 import Quickshell

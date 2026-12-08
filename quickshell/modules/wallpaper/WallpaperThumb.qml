@@ -66,6 +66,7 @@ ClippingRectangle {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: status === Image.Ready ? 1 : 0
+        mipmap: true
 
         Behavior on opacity {
             NumberAnimation {

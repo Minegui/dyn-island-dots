@@ -3,7 +3,7 @@
 ---------------------
 
 -- Set programs that you use
-local terminal = "foot"
+local terminal = "kitty --single-instance"
 local fileManager = "pcmanfm"
 local menu = "qs ipc call launcher toggle"
 local wallpaperMenu = "qs ipc call wallpaper toggle"

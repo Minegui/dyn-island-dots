@@ -11,7 +11,8 @@ import QtQuick
 Rectangle {
     id: island
 
-    Shadow {}
+    Shadow {
+    }
 
     // Expose interaction state separately from the island's animated geometry.
     readonly property bool isExpanded: state !== "" && state !== "compact" && state !== "volume"
@@ -223,7 +224,7 @@ Rectangle {
             PropertyChanges {
                 island {
                     height: 36
-                    width: collapsedContent.contentWidth + 54
+                    width: collapsedContent.contentWidth + 96
                     radius: 18
                 }
             }
@@ -234,7 +235,6 @@ Rectangle {
     ]
 
     transitions: Transition {
-        id: islandTransition
         from: "*"
         to: "*"
         ParallelAnimation {
@@ -242,7 +242,8 @@ Rectangle {
                 target: island
                 properties: "width,height,radius"
                 duration: 350
-                easing.type: Easing.OutCubic
+                easing.type: Easing.OutBack
+                easing.overshoot: state === "compact" ? 0.6 : 1.3
             }
 
             // Hide the old content before the capsule changes shape, then
@@ -267,18 +268,36 @@ Rectangle {
         }
     }
 
+
     MouseArea {
         id: islandHover
         hoverEnabled: true
         anchors.fill: parent
         cursorShape: island.state === "compact" ? Qt.PointingHandCursor : Qt.ArrowCursor
+        acceptedButtons: Qt.AllButtons
         onContainsMouseChanged: {
             if (!containsMouse)
                 island.suppressHover = false;
         }
         onClicked: {
             if (island.state === "compact") {
-                island.toggleExpand()
+                if (mouse.button == Qt.LeftButton) {
+                    island.toggleExpand()
+                }
+                if (mouse.button == Qt.MiddleButton) {
+                }
+                if (mouse.button == Qt.RightButton) {
+                    island.toggleModal("launcher")
+                }
+            }
+            if (island.state === "expanded") {
+                if (mouse.button == Qt.LeftButton) {
+                }
+                if (mouse.button == Qt.MiddleButton) {
+                }
+                if (mouse.button == Qt.RightButton) {
+                    island.toggleExpand()
+                }
             }
         }
     }
