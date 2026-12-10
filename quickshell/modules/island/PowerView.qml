@@ -99,7 +99,7 @@ FocusScope{
             implicitHeight: 64
             radius: 18
             color: poweroff.pressed ? Colors.colRed : ( (poweroff.hovered || poweroff.selected ) ? Colors.colBrightRed : Colors.colBg0 )
-            scale: poweroff.pressed ? 0.92 : 1
+            scale: poweroff.pressed ? 0.92 : ( (poweroff.hovered || poweroff.selected ) ? 1.12 : 1.0 )
 
             Behavior on scale {
               NumberAnimation { duration: 150 }
@@ -140,7 +140,7 @@ FocusScope{
             implicitHeight: 64
             radius: 18
             color: reboot.pressed ? Colors.colGreen : ( (reboot.hovered || reboot.selected) ? Colors.colBrightGreen : Colors.colBg0 )
-            scale: reboot.pressed ? 0.92 : 1
+            scale: reboot.pressed ? 0.92 : ( (reboot.hovered || reboot.selected ) ? 1.12 : 1.0 )
 
             Behavior on scale {
               NumberAnimation { duration: 150 }
@@ -182,7 +182,7 @@ FocusScope{
             implicitHeight: 64
             radius: 18
             color: logout.pressed ? Colors.colBlue: ( (logout.hovered || logout.selected) ? Colors.colBrightBlue: Colors.colBg0 )
-            scale: logout.pressed ? 0.92 : 1
+            scale: logout.pressed ? 0.92 : ( (logout.hovered || logout.selected ) ? 1.12 : 1.0 )
 
             Behavior on scale {
               NumberAnimation { duration: 150 }

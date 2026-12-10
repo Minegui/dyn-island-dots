@@ -64,6 +64,8 @@ Singleton {
     readonly property bool isPlaying: activePlayer ? activePlayer.isPlaying : false
     readonly property bool hasTrack: activePlayer !== null && activePlayer.trackTitle !== ""
 
+    readonly property bool shuffled: (activePlayer && activePlayer.shuffleSupported) ? activePlayer.shuffle : false
+
     readonly property string trackTitle: activePlayer ? activePlayer.trackTitle : "Desconhecido"
     readonly property string trackArtist: activePlayer ? activePlayer.trackArtist : "Artista Desconhecido"
     readonly property string trackAlbum: activePlayer ? activePlayer.trackAlbum : "Album Desconhecido"
@@ -76,6 +78,12 @@ Singleton {
     readonly property string length: formatTime(lengthRaw)
 
     property real currentPosition: positionRaw
+
+    readonly property real progress: lengthRaw > 0
+        ? Math.min(1, Math.max(0, currentPosition / lengthRaw))
+        : 0
+
+    readonly property var loopState: activePlayer ? activePlayer.loopState : 0
 
     function togglePlaying() {
         if (activePlayer && activePlayer.canTogglePlaying)
@@ -100,6 +108,24 @@ Singleton {
     function seek(offset) {
         if (activePlayer && activePlayer.canSeek)
             activePlayer.seek(offset)
+    }
+    function seekToRatio(ratio) {
+        if (activePlayer && activePlayer.canSeek) {
+            const clamped = Math.max(0, Math.min(1, ratio))
+            activePlayer.position = clamped * activePlayer.length
+        }
+    }
+    function toggleShuffle() {
+        if (activePlayer && activePlayer.shuffleSupported)
+            activePlayer.shuffle = !activePlayer.shuffle;
+    }
+    function loopCycle() {
+        if (activePlayer && activePlayer.loopSupported)
+            if (activePlayer.loopState < 2 ) {
+                activePlayer.loopState = activePlayer.loopState + 1;
+            } else {
+                activePlayer.loopState = 0
+            }
     }
 
     Timer {

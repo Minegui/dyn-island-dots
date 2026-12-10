@@ -42,6 +42,14 @@ ShellRoot {
         function isOpen(): bool { return islandWindow.dynamicIsland.powerMenuOpen; }
     }
 
+    IpcHandler {
+        target: "media"
+        function toggle(): void { islandWindow.dynamicIsland.toggleModal("media"); }
+        function open(): void { islandWindow.dynamicIsland.openModal("media"); }
+        function close(): void { islandWindow.dynamicIsland.closeModal("media"); }
+        function isOpen(): bool { return islandWindow.dynamicIsland.mediaOpen; }
+    }
+
     FrameWindow {
         id: frameWindow
         barHidden: root.isBarHidden

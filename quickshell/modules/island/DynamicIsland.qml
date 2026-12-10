@@ -25,6 +25,7 @@ Rectangle {
     readonly property bool launcherOpen: modal === "launcher"
     readonly property bool wallpaperOpen: modal === "wallpaper"
     readonly property bool powerMenuOpen: modal === "powermenu"
+    readonly property bool mediaOpen: modal === "media"
     property bool userExpanded: false
     property real availableWidth: 640
     property real availableHeight: 560
@@ -177,6 +178,20 @@ Rectangle {
             }
         },
         State {
+            name: "media"
+            when: island.mediaOpen
+            PropertyChanges {
+                island {
+                    width: Math.min(520, island.availableWidth)
+                    height: Math.min(380, island.availableHeight)
+                    radius: 28
+                }
+            }
+            PropertyChanges {
+                mediaContent.opacity: 1
+            }
+        },
+        State {
             name: "volume"
             when: volumeTimer.running
             PropertyChanges {
@@ -211,7 +226,7 @@ Rectangle {
                 island {
                     width: 720
                     height: 96
-                    radius: 28
+                    radius: 48
                 }
             }
             PropertyChanges {
@@ -279,23 +294,21 @@ Rectangle {
             if (!containsMouse)
                 island.suppressHover = false;
         }
-        onClicked: {
+        onClicked: (mouse) => {
             if (island.state === "compact") {
-                if (mouse.button == Qt.LeftButton) {
+                if (mouse.button === Qt.LeftButton) {
                     island.toggleExpand()
+                } else if (mouse.button === Qt.MiddleButton) {
+                    // Middle click action
+                } else if (mouse.button === Qt.RightButton) {
+                    island.toggleModal("media")
                 }
-                if (mouse.button == Qt.MiddleButton) {
-                }
-                if (mouse.button == Qt.RightButton) {
-                    island.toggleModal("launcher")
-                }
-            }
-            if (island.state === "expanded") {
-                if (mouse.button == Qt.LeftButton) {
-                }
-                if (mouse.button == Qt.MiddleButton) {
-                }
-                if (mouse.button == Qt.RightButton) {
+            } else if (island.state === "expanded") {
+                if (mouse.button === Qt.LeftButton) {
+                    // Left click action
+                } else if (mouse.button === Qt.MiddleButton) {
+                    // Middle click action
+                } else if (mouse.button === Qt.RightButton) {
                     island.toggleExpand()
                 }
             }
@@ -315,7 +328,7 @@ Rectangle {
     ExpandedView {
         id: expandedContent
         anchors.fill: parent
-        anchors.leftMargin: 12
+        anchors.leftMargin: 16
         anchors.rightMargin: 12
 
         opacity: 0
@@ -369,6 +382,15 @@ Rectangle {
         visible: active || opacity > 0
         enabled: island.state === "powermenu"
         onCloseRequested: island.closeModal("powermenu")
+    }
+
+    MediaView {
+        id: mediaContent
+        anchors.fill: parent
+        active: island.mediaOpen
+        opacity: 0
+        visible: active || opacity > 0
+        onCloseRequested: island.closeModal("media")
     }
 
     Timer {

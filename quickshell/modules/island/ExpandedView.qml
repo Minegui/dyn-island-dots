@@ -4,97 +4,154 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Effects
+import QtQuick.Shapes
 import Quickshell.Widgets
 
 Item {
     id: view
 
-    ClippingRectangle {
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
+    readonly property real ringSize: 64
+    readonly property real ringStroke: 3
+    readonly property real coverSize: 48
+    readonly property real gapAngle: 95
 
-        height: 72
-        width: 260
-        radius: 18
+    RowLayout {
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      spacing: 8
 
-        border.width: 1
-        border.color: Colors.alpha(Colors.colBg0, 0.6)
+        Item {
+            id: coverWrap
+            Layout.alignment: Qt.AlignLeft
+            width: ringSize
+            height: ringSize
 
-        color: Colors.alpha(Colors.colBg0, 0.8)
-
-        Image {
-            id: bgCover
-            anchors.fill: parent
-
-            source: Media.trackArtUrl
-            sourceSize: Qt.size(coverBox.width, coverBox.height)
-            fillMode: Image.PreserveAspectCrop
-            visible: false
-        }
-
-        MultiEffect {
-            source: bgCover
-            anchors.fill: parent
-            blurEnabled: true
-            blur: 1.0
-            blurMax: 72
-            brightness: -0.25
-            saturation: 0.3
-            clip: true
-        }
-
-        ClippingRectangle {
-            id: coverBox
-
-            readonly property int coverMargin: 8
-
-            width: parent.height - coverMargin * 2
-            height: parent.height - coverMargin * 2
-            anchors.left: parent.left
-            anchors.leftMargin: coverMargin
-            anchors.verticalCenter: parent.verticalCenter
-            radius: Math.max(18 - coverMargin, 8)
-
-            color: Colors.colBg1
-
-            Image {
-                id: cover
-                anchors.fill: parent
-
-                source: Media.trackArtUrl
-                sourceSize: Qt.size(width * 2, height * 2)
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                smooth: true
-                mipmap: true
-            }
-
-            Text {
+            Rectangle {
                 anchors.centerIn: parent
-                visible: !Media.trackArtUrl || cover.status === Image.Error
-                text: Fonts.hasSymbols ? "music_note" : "?"
-                color: Colors.colFg4
-                font.family: Fonts.hasSymbols ? Fonts.symbols : Fonts.sans
-                font.pixelSize: 28
+
+                width: ringSize + 14
+                height: ringSize + 14
+                radius: height / 2
+
+                color: coverArea.containsMouse ? Colors.alpha(Colors.colBg1, 0.4) : "transparent"
+
+                MouseArea {
+                    id: coverArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+
+                    onClicked: islandWindow.dynamicIsland.toggleModal("media")
+                }
+
+                Behavior on color {
+                    ColorAnimation { duration: 150 }
+                }
             }
-        }
 
-        RowLayout {
-            anchors.left: coverBox.right
-            anchors.leftMargin: 10
-            anchors.right: parent.right
-            anchors.rightMargin: Math.max(coverBox.coverMargin, 8)
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
+            Shape {
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
 
+                // trilho
+                ShapePath {
+                    strokeColor: Colors.colBg2
+                    strokeWidth: ringStroke
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
 
-            ColumnLayout {
-                Layout.alignment: Qt.AlignVCenter
-                Layout.fillWidth: true
-                spacing: 2
+                    PathAngleArc {
+                        centerX: coverWrap.width / 2
+                        centerY: coverWrap.height / 2
+                        radiusX: (coverWrap.width - ringStroke) / 2
+                        radiusY: (coverWrap.height - ringStroke) / 2
+                        startAngle: 90 + gapAngle / 2
+                        sweepAngle: 360 - gapAngle
+                    }
+                }
+
+                // progresso
+                ShapePath {
+                    strokeColor: Colors.colBrightBlue
+                    strokeWidth: ringStroke
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+
+                    PathAngleArc {
+                        centerX: coverWrap.width / 2
+                        centerY: coverWrap.height / 2
+                        radiusX: (coverWrap.width - ringStroke) / 2
+                        radiusY: (coverWrap.height - ringStroke) / 2
+                        startAngle: 90 + gapAngle / 2
+                        sweepAngle: (360 - gapAngle) * Media.progress
+
+                        Behavior on sweepAngle {
+                            NumberAnimation { duration: 150; easing.type: Easing.Linear }
+                        }
+                    }
+                }
+            }
+
+            // capa
+            ClippingRectangle {
+                anchors.centerIn: parent
+                width: coverSize
+                height: coverSize
+                radius: width / 2
+
+                color: Colors.colBg1
+
+                Image {
+                    id: cover
+                    anchors.fill: parent
+                    source: Media.trackArtUrl
+                    sourceSize: Qt.size(width * 2, height * 2)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    smooth: true
+                    mipmap: true
+
+                    RotationAnimator on rotation {
+                        from: 0
+                        to: 360
+                        duration: 8000
+                        loops: Animation.Infinite
+                        running: true
+                        paused: !Media.isPlaying
+                    }
+                }
 
                 Text {
-                    Layout.fillWidth: true
+                    anchors.centerIn: parent
+                    visible: !Media.trackArtUrl || cover.status === Image.Error
+                    text: Fonts.hasSymbols ? "music_note" : "?"
+                    color: Colors.colFg4
+                    font.family: Fonts.hasSymbols ? Fonts.symbols : Fonts.sans
+                    font.pixelSize: 28
+                }
+            }
+
+            // tempo na abertura do anel
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.bottom
+                text: Media.position + "/" + Media.length
+                color: Colors.colFg4
+                font {
+                    family: Fonts.sans
+                    pixelSize: 10
+                    weight: 600
+                }
+            }
+        }
+
+        Column {
+            spacing: 6
+            Layout.fillWidth: true
+            RowLayout {
+                spacing: 3
+                Text {
+                    Layout.maximumWidth: 120
                     text: !Media.hasPlayer ? "Sem reprodução" : Media.trackTitle
                     color: !Media.hasPlayer ? Colors.colFg2 : Colors.colFg0
                     elide: Text.ElideRight
@@ -105,8 +162,19 @@ Item {
                     }
                 }
                 Text {
-                    Layout.fillWidth: true
-                    text: !Media.hasPlayer ? "" : Media.trackArtist
+                    visible: Media.hasPlayer && Media.trackArtist !== ""
+                    text: "•"
+                    color: Colors.colFg2
+                    font {
+                        family: Fonts.sans
+                        pixelSize: 12
+                        weight: 600
+                    }
+                }
+                Text {
+                    Layout.maximumWidth: 80
+                    visible: Media.hasPlayer && Media.trackArtist !== ""
+                    text: Media.trackArtist
                     color: Colors.colFg2
                     elide: Text.ElideRight
                     font {
@@ -116,138 +184,119 @@ Item {
                     }
                 }
             }
-            ColumnLayout {
-                Layout.alignment: Qt.AlignVCenter
-                Layout.fillWidth: true
-                spacing: 2
+            RowLayout {
+                spacing: 6
 
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
+                Button {
+                    Layout.preferredWidth: 24
+                    Layout.preferredHeight: 24
 
-                    text: !Media.hasPlayer ? "" : Media.position + " / " + Media.length
-                    visible: Media.lengthRaw > 0
-                    color: Colors.colFg2
-                    font {
-                        family: Fonts.sans
-                        pixelSize: 12
-                        weight: 300
+                    enabled: Media.hasPlayer && Media.activePlayer.canGoPrevious
+                    hoverEnabled: enabled
+
+                    HoverHandler {
+                      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     }
+
+                    contentItem: Text {
+                        text: "skip_previous"
+                        font.family: Fonts.symbols
+                        font.pixelSize: 18
+                        font.variableAxes: { "FILL": 1 }
+                        renderType: Text.NativeRendering
+                        color: !enabled ? Colors.colFg2 : Colors.colFg0
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    background: Rectangle {
+                        radius: height / 2
+                        color: parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4)
+                        scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
+
+                        Behavior on scale {
+                          NumberAnimation { duration: 150 }
+                        }
+                        Behavior on color {
+                          ColorAnimation { duration: 150 }
+                        }
+                    }
+                    onClicked: Media.previous()
                 }
+                Button {
+                    Layout.preferredWidth: 32
+                    Layout.preferredHeight: 32
 
-                RowLayout {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.fillWidth: true
-                    spacing: 1
+                    enabled: Media.hasPlayer && Media.activePlayer.canPlay
+                    hoverEnabled: enabled
 
-                    Button {
-                        Layout.preferredWidth: 24
-                        Layout.preferredHeight: 24
-
-                        enabled: Media.hasPlayer && Media.activePlayer.canGoPrevious
-                        hoverEnabled: enabled
-
-                        HoverHandler {
-                          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        }
-
-                        contentItem: Text {
-                            text: "skip_previous"
-                            font.family: Fonts.symbols
-                            font.pixelSize: 18
-                            font.variableAxes: { "FILL": 1 }
-                            renderType: Text.NativeRendering
-                            color: !enabled ? Colors.colFg2 : Colors.colFg0
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        background: Rectangle {
-                            radius: height / 2
-                            color: parent.pressed ? Colors.alpha(Colors.colBg0_h, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0_h, 0.4) : "transparent"
-                            scale: parent.pressed ? 0.92 : 1
-
-                            Behavior on scale {
-                              NumberAnimation { duration: 150 }
-                            }
-                            Behavior on color {
-                              ColorAnimation { duration: 150 }
-                            }
-                        }
-                        onClicked: Media.previous()
+                    HoverHandler {
+                      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     }
-                    Button {
-                        Layout.preferredWidth: 30
-                        Layout.preferredHeight: 30
 
-                        enabled: Media.hasPlayer && Media.activePlayer.canPlay
-                        hoverEnabled: enabled
-
-                        HoverHandler {
-                          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        }
-
-                        contentItem: Text {
-                            text: Media.isPlaying ? "pause" : "play_arrow"
-                            font.family: Fonts.symbols
-                            font.pixelSize: 20
-                            font.variableAxes: { "FILL": 1 }
-                            renderType: Text.NativeRendering
-                            color: !enabled ? Colors.colFg2 : Colors.colFg0
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        background: Rectangle {
-                            radius: height / 2
-                            color: parent.pressed ? Colors.alpha(Colors.colBg0_h, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0_h, 0.6) : Colors.alpha(Colors.colBg0_h, 0.4)
-                            scale: parent.pressed ? 0.92 : 1
-
-                            Behavior on scale {
-                              NumberAnimation { duration: 150 }
-                            }
-
-                            Behavior on color {
-                              ColorAnimation { duration: 150 }
-                            }
-                        }
-                        onClicked: Media.togglePlaying()
+                    contentItem: Text {
+                        text: Media.isPlaying ? "pause" : "play_arrow"
+                        font.family: Fonts.symbols
+                        font.pixelSize: 20
+                        font.variableAxes: { "FILL": 1 }
+                        renderType: Text.NativeRendering
+                        color: !enabled ? Colors.colFg2 : Colors.colFg0
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
-                    Button {
-                        Layout.preferredWidth: 24
-                        Layout.preferredHeight: 24
 
-                        enabled: Media.hasPlayer && Media.activePlayer.canGoNext
-                        hoverEnabled: enabled
+                    background: Rectangle {
+                        radius: height / 2
+                        color: Media.isPlaying ? (parent.pressed ? Colors.alpha(Colors.colBrightBlue, 0.4) : parent.hovered ? Colors.alpha(Colors.colBrightBlue, 0.8) : Colors.alpha(Colors.colBrightBlue, 1.0)) : (parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4))
+                        scale: Media.isPlaying ? (parent.pressed ? 1.07 : parent.hovered ? 1.25 : 1.16) : (parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1)
 
-                        HoverHandler {
-                          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        Behavior on scale {
+                          NumberAnimation { duration: 150 }
                         }
-
-                        contentItem: Text {
-                            text: "skip_next"
-                            font.family: Fonts.symbols
-                            font.pixelSize: 16
-                            font.variableAxes: { "FILL": 1 }
-                            renderType: Text.NativeRendering
-                            color: !enabled ? Colors.colFg2 : Colors.colFg0
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                        Behavior on radius {
+                          NumberAnimation { duration: 150 }
                         }
-
-                        background: Rectangle {
-                            radius: height / 2
-                            color: parent.pressed ? Colors.alpha(Colors.colBg0_h, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0_h, 0.4) : "transparent"
-                            scale: parent.pressed ? 0.92 : 1
-
-                            Behavior on scale {
-                              NumberAnimation { duration: 150 }
-                            }
-                            Behavior on color {
-                              ColorAnimation { duration: 150 }
-                            }
+                        Behavior on color {
+                          ColorAnimation { duration: 150 }
                         }
-                        onClicked: Media.next()
                     }
+                    onClicked: Media.togglePlaying()
+                }
+                Button {
+                    Layout.preferredWidth: 24
+                    Layout.preferredHeight: 24
+
+                    enabled: Media.hasPlayer && Media.activePlayer.canGoNext
+                    hoverEnabled: enabled
+
+                    HoverHandler {
+                      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    }
+
+                    contentItem: Text {
+                        text: "skip_next"
+                        font.family: Fonts.symbols
+                        font.pixelSize: 16
+                        font.variableAxes: { "FILL": 1 }
+                        renderType: Text.NativeRendering
+                        color: !enabled ? Colors.colFg2 : Colors.colFg0
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    background: Rectangle {
+                        radius: height / 2
+                        color: parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4)
+                        scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
+
+                        Behavior on scale {
+                          NumberAnimation { duration: 150 }
+                        }
+                        Behavior on color {
+                          ColorAnimation { duration: 150 }
+                        }
+                    }
+                    onClicked: Media.next()
                 }
             }
         }
