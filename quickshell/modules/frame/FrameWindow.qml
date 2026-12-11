@@ -1,3 +1,5 @@
+import qs.modules.frame
+import qs.services
 import Quickshell
 import Quickshell.Wayland
 import QtQuick

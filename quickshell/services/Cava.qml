@@ -8,7 +8,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property int resolution: 64
+    readonly property int resolution: 72
     property list<int> rawValues: Array(resolution).fill(0)
 
     property int subscribers: 0

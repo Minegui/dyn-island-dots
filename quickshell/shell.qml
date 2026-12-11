@@ -55,6 +55,8 @@ ShellRoot {
         id: frameWindow
     }
 
+    AudioVisualizer { screen: frameWindow.screen }
+
     IslandWindow {
         id: islandWindow
         screen: frameWindow.screen

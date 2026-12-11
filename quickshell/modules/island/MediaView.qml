@@ -391,233 +391,216 @@ Item {
                     }
                 }
             }
-            RowLayout {
+            Item {
                 Layout.fillWidth: true
-                Layout.alignment: Qt.AlignHCenter
-                spacing: 12
+                Layout.preferredHeight: 36
 
-                Button {
-                    Layout.preferredWidth: 30
-                    Layout.preferredHeight: 30
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: 12
 
-                    enabled: Media.hasPlayer && Media.activePlayer.shuffleSupported
-                    hoverEnabled: enabled
-
-                    HoverHandler {
-                      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    }
-
-                    contentItem: Text {
-                        text: "shuffle"
-                        font.family: Fonts.symbols
-                        font.pixelSize: 20
-                        font.variableAxes: { "FILL": 1 }
-                        renderType: Text.NativeRendering
-                        color: !enabled ? Colors.colFg2 : Colors.colFg0
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    background: Rectangle {
-                        radius: height / 2
-                        color: Media.shuffled ? (parent.pressed ? Colors.alpha(Colors.colBrightBlue, 0.4) : parent.hovered ? Colors.alpha(Colors.colBrightBlue, 0.6) : Colors.alpha(Colors.colBrightBlue, 0.8)) : (parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4))
-                        scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
-
-                        Behavior on scale {
-                          NumberAnimation { duration: 150 }
+                    Button {
+                        Layout.preferredWidth: 30
+                        Layout.preferredHeight: 30
+                        enabled: Media.hasPlayer && Media.activePlayer.shuffleSupported
+                        hoverEnabled: enabled
+                        HoverHandler {
+                          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         }
-                        Behavior on color {
-                          ColorAnimation { duration: 150 }
+                        contentItem: Text {
+                            text: "shuffle"
+                            font.family: Fonts.symbols
+                            font.pixelSize: 20
+                            font.variableAxes: { "FILL": 1 }
+                            renderType: Text.NativeRendering
+                            color: !enabled ? Colors.colFg2 : Colors.colFg0
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
                         }
-                    }
-                    onClicked: Media.toggleShuffle()
-                }
-                Item { Layout.fillWidth: true }
-                Button {
-                    Layout.preferredWidth: 30
-                    Layout.preferredHeight: 30
-
-                    enabled: Media.hasPlayer && Media.activePlayer.canGoPrevious
-                    hoverEnabled: enabled
-
-                    HoverHandler {
-                      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    }
-
-                    contentItem: Text {
-                        text: "skip_previous"
-                        font.family: Fonts.symbols
-                        font.pixelSize: 20
-                        font.variableAxes: { "FILL": 1 }
-                        renderType: Text.NativeRendering
-                        color: !enabled ? Colors.colFg2 : Colors.colFg0
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    background: Rectangle {
-                        radius: height / 2
-                        color: parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4)
-                        scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
-
-                        Behavior on scale {
-                          NumberAnimation { duration: 150 }
+                        background: Rectangle {
+                            radius: height / 2
+                            color: Media.shuffled ? (parent.pressed ? Colors.alpha(Colors.colBrightBlue, 0.4) : parent.hovered ? Colors.alpha(Colors.colBrightBlue, 0.6) : Colors.alpha(Colors.colBrightBlue, 0.8)) : (parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4))
+                            scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
+                            Behavior on scale {
+                              NumberAnimation { duration: 150 }
+                            }
+                            Behavior on color {
+                              ColorAnimation { duration: 150 }
+                            }
                         }
-                        Behavior on color {
-                          ColorAnimation { duration: 150 }
-                        }
-                    }
-                    onClicked: Media.previous()
-                }
-                Button {
-                    Layout.preferredWidth: 36
-                    Layout.preferredHeight: 36
+                        onClicked: Media.toggleShuffle()
+                      }
 
-                    enabled: Media.hasPlayer && Media.activePlayer.canPlay
-                    hoverEnabled: enabled
+                      Item { Layout.fillWidth: true }
 
-                    HoverHandler {
-                      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    }
+                      Button {
+                          Layout.preferredWidth: 30
+                          Layout.preferredHeight: 30
+                          enabled: Media.hasPlayer
+                          hoverEnabled: enabled
+                          HoverHandler {
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                          }
+                          contentItem: Text {
+                              text: "lyrics"
+                              font.family: Fonts.symbols
+                              font.pixelSize: 20
+                              font.variableAxes: { "FILL": 0 }
+                              renderType: Text.NativeRendering
+                              color: !enabled ? Colors.colFg2 : Colors.colFg0
+                              horizontalAlignment: Text.AlignHCenter
+                              verticalAlignment: Text.AlignVCenter
+                          }
+                          background: Rectangle {
+                              radius: height / 2
+                              color: lyricsMode ? (parent.pressed ? Colors.alpha(Colors.colBrightBlue, 0.4) : parent.hovered ? Colors.alpha(Colors.colBrightBlue, 0.6) : Colors.alpha(Colors.colBrightBlue, 0.8)) : (parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4))
+                              scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
+                              Behavior on scale {
+                                NumberAnimation { duration: 150 }
+                              }
+                              Behavior on color {
+                                ColorAnimation { duration: 150 }
+                              }
+                          }
+                          onClicked: { lyricsMode = !lyricsMode; }
+                      }
 
-                    contentItem: Text {
-                        text: Media.isPlaying ? "pause" : "play_arrow"
-                        font.family: Fonts.symbols
-                        font.pixelSize: 24
-                        font.variableAxes: { "FILL": 1 }
-                        renderType: Text.NativeRendering
-                        color: !enabled ? Colors.colFg2 : Colors.colFg0
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    background: Rectangle {
-                        radius: height / 2
-                        color: Media.isPlaying ? (parent.pressed ? Colors.alpha(Colors.colBrightBlue, 0.4) : parent.hovered ? Colors.alpha(Colors.colBrightBlue, 0.8) : Colors.alpha(Colors.colBrightBlue, 1.0)) : (parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4))
-                        scale: Media.isPlaying ? (parent.pressed ? 1.07 : parent.hovered ? 1.25 : 1.16) : (parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1)
-
-                        Behavior on scale {
-                          NumberAnimation { duration: 150 }
-                        }
-                        Behavior on radius {
-                          NumberAnimation { duration: 150 }
-                        }
-                        Behavior on color {
-                          ColorAnimation { duration: 150 }
+                      Button {
+                          Layout.preferredWidth: 30
+                          Layout.preferredHeight: 30
+                          enabled: Media.hasPlayer && Media.activePlayer.loopSupported
+                          hoverEnabled: enabled
+                          HoverHandler {
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                          }
+                          contentItem: Text {
+                              readonly property var loopIcons: ["repeat_one", "repeat"]
+                              text: (Media.loopState === 0) ? loopIcons[1] : loopIcons[Media.loopState - 1]
+                              font.family: Fonts.symbols
+                              font.pixelSize: 20
+                              font.variableAxes: { "FILL": 1 }
+                              renderType: Text.NativeRendering
+                              color: !enabled ? Colors.colFg2 : Colors.colFg0
+                              horizontalAlignment: Text.AlignHCenter
+                              verticalAlignment: Text.AlignVCenter
+                          }
+                          background: Rectangle {
+                              radius: height / 2
+                              color: (Media.loopState > 0) ? (parent.pressed ? Colors.alpha(Colors.colBrightBlue, 0.4) : parent.hovered ? Colors.alpha(Colors.colBrightBlue, 0.6) : Colors.alpha(Colors.colBrightBlue, 0.8)) : (parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4))
+                              scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
+                              Behavior on scale {
+                                NumberAnimation { duration: 150 }
+                              }
+                              Behavior on color {
+                                ColorAnimation { duration: 150 }
+                              }
+                          }
+                          onClicked: Media.loopCycle()
                         }
                     }
-                    onClicked: Media.togglePlaying()
-                }
-                Button {
-                    Layout.preferredWidth: 30
-                    Layout.preferredHeight: 30
 
-                    enabled: Media.hasPlayer && Media.activePlayer.canGoNext
-                    hoverEnabled: enabled
+                RowLayout {
+                    anchors.centerIn: parent
+                    spacing: 12
 
-                    HoverHandler {
-                      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    }
-
-                    contentItem: Text {
-                        text: "skip_next"
-                        font.family: Fonts.symbols
-                        font.pixelSize: 20
-                        font.variableAxes: { "FILL": 1 }
-                        renderType: Text.NativeRendering
-                        color: !enabled ? Colors.colFg2 : Colors.colFg0
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    background: Rectangle {
-                        radius: height / 2
-                        color: parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4)
-                        scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
-
-                        Behavior on scale {
-                          NumberAnimation { duration: 150 }
+                    Button {
+                        Layout.preferredWidth: 30
+                        Layout.preferredHeight: 30
+                        enabled: Media.hasPlayer && Media.activePlayer.canGoPrevious
+                        hoverEnabled: enabled
+                        HoverHandler {
+                          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         }
-                        Behavior on color {
-                          ColorAnimation { duration: 150 }
+                        contentItem: Text {
+                            text: "skip_previous"
+                            font.family: Fonts.symbols
+                            font.pixelSize: 20
+                            font.variableAxes: { "FILL": 1 }
+                            renderType: Text.NativeRendering
+                            color: !enabled ? Colors.colFg2 : Colors.colFg0
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
                         }
-                    }
-                    onClicked: Media.next()
-                }
-                Item { Layout.fillWidth: true }
-                Button {
-                    Layout.preferredWidth: 30
-                    Layout.preferredHeight: 30
-
-                    enabled: Media.hasPlayer
-                    hoverEnabled: enabled
-
-                    HoverHandler {
-                      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    }
-
-                    contentItem: Text {
-                        text: "lyrics"
-                        font.family: Fonts.symbols
-                        font.pixelSize: 20
-                        font.variableAxes: { "FILL": 0 }
-                        renderType: Text.NativeRendering
-                        color: !enabled ? Colors.colFg2 : Colors.colFg0
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    background: Rectangle {
-                        radius: height / 2
-                        color: lyricsMode ? (parent.pressed ? Colors.alpha(Colors.colBrightBlue, 0.4) : parent.hovered ? Colors.alpha(Colors.colBrightBlue, 0.6) : Colors.alpha(Colors.colBrightBlue, 0.8)) : (parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4))
-                        scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
-
-                        Behavior on scale {
-                          NumberAnimation { duration: 150 }
+                        background: Rectangle {
+                            radius: height / 2
+                            color: parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4)
+                            scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
+                            Behavior on scale {
+                              NumberAnimation { duration: 150 }
+                            }
+                            Behavior on color {
+                              ColorAnimation { duration: 150 }
+                            }
                         }
-                        Behavior on color {
-                          ColorAnimation { duration: 150 }
+                        onClicked: Media.previous()
+                    }
+
+                    Button {
+                        Layout.preferredWidth: 36
+                        Layout.preferredHeight: 36
+                        enabled: Media.hasPlayer && Media.activePlayer.canPlay
+                        hoverEnabled: enabled
+                        HoverHandler {
+                          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         }
-                    }
-                    onClicked: { lyricsMode = !lyricsMode; }
-                }
-                Button {
-                    Layout.preferredWidth: 30
-                    Layout.preferredHeight: 30
-
-                    enabled: Media.hasPlayer && Media.activePlayer.loopSupported
-                    hoverEnabled: enabled
-
-                    HoverHandler {
-                      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    }
-
-                    contentItem: Text {
-                        readonly property var loopIcons: ["repeat_one", "repeat"]
-
-                        text: (Media.loopState === 0) ? loopIcons[1] : loopIcons[Media.loopState - 1]
-                        font.family: Fonts.symbols
-                        font.pixelSize: 20
-                        font.variableAxes: { "FILL": 1 }
-                        renderType: Text.NativeRendering
-                        color: !enabled ? Colors.colFg2 : Colors.colFg0
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    background: Rectangle {
-                        radius: height / 2
-                        color: (Media.loopState > 0) ? (parent.pressed ? Colors.alpha(Colors.colBrightBlue, 0.4) : parent.hovered ? Colors.alpha(Colors.colBrightBlue, 0.6) : Colors.alpha(Colors.colBrightBlue, 0.8)) : (parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4))
-                        scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
-
-                        Behavior on scale {
-                          NumberAnimation { duration: 150 }
+                        contentItem: Text {
+                            text: Media.isPlaying ? "pause" : "play_arrow"
+                            font.family: Fonts.symbols
+                            font.pixelSize: 24
+                            font.variableAxes: { "FILL": 1 }
+                            renderType: Text.NativeRendering
+                            color: !enabled ? Colors.colFg2 : Colors.colFg0
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
                         }
-                        Behavior on color {
-                          ColorAnimation { duration: 150 }
+                        background: Rectangle {
+                            radius: height / 2
+                            color: Media.isPlaying ? (parent.pressed ? Colors.alpha(Colors.colBrightBlue, 0.4) : parent.hovered ? Colors.alpha(Colors.colBrightBlue, 0.8) : Colors.alpha(Colors.colBrightBlue, 1.0)) : (parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4))
+                            scale: Media.isPlaying ? (parent.pressed ? 1.07 : parent.hovered ? 1.25 : 1.16) : (parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1)
+                            Behavior on scale {
+                              NumberAnimation { duration: 150 }
+                            }
+                            Behavior on radius {
+                              NumberAnimation { duration: 150 }
+                            }
+                            Behavior on color {
+                              ColorAnimation { duration: 150 }
+                            }
                         }
+                        onClicked: Media.togglePlaying()
+
                     }
-                    onClicked: Media.loopCycle()
+                    Button {
+                        Layout.preferredWidth: 30
+                        Layout.preferredHeight: 30
+                        enabled: Media.hasPlayer && Media.activePlayer.canGoNext
+                        hoverEnabled: enabled
+                        HoverHandler {
+                          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        }
+                        contentItem: Text {
+                            text: "skip_next"
+                            font.family: Fonts.symbols
+                            font.pixelSize: 20
+                            font.variableAxes: { "FILL": 1 }
+                            renderType: Text.NativeRendering
+                            color: !enabled ? Colors.colFg2 : Colors.colFg0
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            radius: height / 2
+                            color: parent.pressed ? Colors.alpha(Colors.colBg0, 0.8) : parent.hovered ? Colors.alpha(Colors.colBg0, 0.6) : Colors.alpha(Colors.colBg0, 0.4)
+                            scale: parent.pressed ? 0.92 : parent.hovered ? 1.08 : 1
+                            Behavior on scale {
+                              NumberAnimation { duration: 150 }
+                            }
+                            Behavior on color {
+                              ColorAnimation { duration: 150 }
+                            }
+                        }
+                        onClicked: Media.next()
+                    }
                 }
             }
         }
