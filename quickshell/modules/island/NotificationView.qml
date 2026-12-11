@@ -7,7 +7,9 @@ Item {
     id: view
 
     ColumnLayout {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
         spacing: 4
 
         Text {
@@ -24,7 +26,7 @@ Item {
         }
 
         Text {
-            Layout.fillWidth: true
+            Layout.maximumWidth: parent.width
             text: Notifications.body
             textFormat: Text.PlainText
             wrapMode: Text.Wrap

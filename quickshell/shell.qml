@@ -1,5 +1,6 @@
 //@ pragma NativeTextRendering
 
+import qs.services
 import qs.modules.frame
 import qs.modules.island
 import Quickshell
@@ -52,7 +53,6 @@ ShellRoot {
 
     FrameWindow {
         id: frameWindow
-        barHidden: root.isBarHidden
     }
 
     IslandWindow {

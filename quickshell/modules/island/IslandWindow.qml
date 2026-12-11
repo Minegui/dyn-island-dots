@@ -24,7 +24,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: island.modalOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    exclusionMode: ExclusionMode.Ignore
+    exclusiveZone: barHidden ? 0 : 48
     color: "transparent"
 
     mask: Region {

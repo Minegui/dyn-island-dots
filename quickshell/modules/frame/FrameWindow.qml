@@ -1,42 +1,51 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Shapes
 
-// Full-screen, click-through layer that draws the rounded screen corners and
-// reserves the strip at the top for the island.
 PanelWindow {
     id: window
 
-    property bool barHidden: false
+    property int frameThickness: 0
+    property int cornerRadius: 20 + (frameThickness / 2)
 
     anchors {
         top: true
+        bottom: true
         left: true
         right: true
     }
 
-    implicitHeight: screen.height
-    exclusiveZone: barHidden ? 0 : 48
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     color: "transparent"
 
     mask: Region {}
 
-    Rectangle {
-        id: frame
-
-        property int frameThickness: 0
-
+    Shape {
         anchors.fill: parent
-        anchors.margins: frameThickness - border.width
-        color: "transparent"
-        radius: 40 + frameThickness
-        antialiasing: true
-        border {
-            color: "black"
-            width: radius / 2
-            pixelAligned: false
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: "black"
+            strokeColor: "transparent"
+            fillRule: ShapePath.OddEvenFill
+
+            PathRectangle {
+                x: 0
+                y: 0
+                width: window.width
+                height: window.height
+            }
+
+            PathRectangle {
+                x: window.frameThickness
+                y: window.frameThickness
+                width: window.width - (window.frameThickness * 2)
+                height: window.height - (window.frameThickness * 2)
+                radius: window.cornerRadius
+            }
         }
     }
 }

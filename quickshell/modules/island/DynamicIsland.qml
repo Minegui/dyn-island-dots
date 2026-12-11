@@ -212,7 +212,7 @@ Rectangle {
                 island {
                     width: 420
                     height: 96
-                    radius: 22
+                    radius: 48
                 }
             }
             PropertyChanges {
@@ -339,7 +339,7 @@ Rectangle {
     NotificationView {
         id: notificationContent
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: 32
         opacity: 0
         visible: opacity > 0
         enabled: island.state === "notification"
