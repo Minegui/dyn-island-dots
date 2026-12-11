@@ -200,11 +200,50 @@ Item {
                             topMargin: height / 2 - 20
                             bottomMargin: height / 2 - 20
 
-                            currentIndex: Lyrics.currentIndex
-                            highlightRangeMode: ListView.StrictlyEnforceRange
+                            boundsBehavior: Flickable.StopAtBounds
+                            flickDeceleration: 3000
+                            maximumFlickVelocity: 2500
+                            cacheBuffer: 600
+
+                            highlightRangeMode: ListView.ApplyRange
                             preferredHighlightBegin: height / 2 - 20
                             preferredHighlightEnd: height / 2 + 20
                             highlightMoveDuration: 250
+
+                            property bool userScrolling: false
+
+                            Timer {
+                                id: resumeAutoScrollTimer
+                                interval: 2500
+                                onTriggered: {
+                                    lyricsList.userScrolling = false
+                                    if (Lyrics.currentIndex >= 0) {
+                                        lyricsList.currentIndex = Lyrics.currentIndex
+                                    }
+                                }
+                            }
+
+                            Connections {
+                                target: Lyrics
+                                function onCurrentIndexChanged() {
+                                    if (!lyricsList.userScrolling && Lyrics.currentIndex >= 0) {
+                                        lyricsList.currentIndex = Lyrics.currentIndex
+                                    }
+                                }
+                            }
+
+                            Component.onCompleted: {
+                                if (Lyrics.currentIndex >= 0) currentIndex = Lyrics.currentIndex
+                            }
+
+                            WheelHandler {
+                                acceptedDevices: PointerDevice.Mouse
+                                onWheel: (event) => {
+                                    lyricsList.userScrolling = true
+                                    resumeAutoScrollTimer.restart()
+                                    lyricsList.flick(0, event.angleDelta.y * 5)
+                                }
+                            }
 
                             delegate: Text {
                                 required property int index
@@ -218,7 +257,7 @@ Item {
                                 wrapMode: Text.WordWrap
                                 horizontalAlignment: Text.AlignHCenter
 
-                                color: isCurrent ? Colors.colFg0 : Colors.colFg4
+                                color: isCurrent ? Colors.colFg0 : (lyricsArea.containsMouse ? Colors.colFg1 : Colors.colFg4)
                                 opacity: isCurrent ? 1.0 : 0.45
                                 font {
                                     family: Fonts.sans
@@ -230,11 +269,15 @@ Item {
                                 Behavior on color { ColorAnimation { duration: 180 } }
 
                                 MouseArea {
+                                    id: lyricsArea
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
+                                    hoverEnabled: true
                                     enabled: modelData.time >= 0 // Evita seek se for plainLyrics sem timestamp
                                     onClicked: {
                                         if (Media.activePlayer && Media.activePlayer.canSeek) {
+                                            lyricsList.userScrolling = false
+                                            resumeAutoScrollTimer.stop()
                                             Media.seek(modelData.time - Media.activePlayer.position);
                                         }
                                     }
