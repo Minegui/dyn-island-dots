@@ -8,7 +8,7 @@ import Quickshell.Widgets
 Item {
   id: view
 
-  property real contentWidth: content.implicitWidth
+  property real contentWidth: label.implicitWidth
 
   Behavior on contentWidth {
         NumberAnimation {
@@ -20,14 +20,14 @@ Item {
   RowLayout {
     id: content
 
-    anchors.centerIn: parent
+    anchors.fill: parent
     spacing: 7
 
     Text {
       id: label
       text: Clock.time
 
-      Layout.alignment: Qt.AlignVCenter
+      Layout.alignment: Qt.AlignCenter
       color: Colors.colFg0
       font {
         family: Fonts.sans

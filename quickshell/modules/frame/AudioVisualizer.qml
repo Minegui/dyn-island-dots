@@ -55,7 +55,7 @@ PanelWindow {
                 radius: width / 2
                 anchors.bottom: parent.bottom
                 height: Math.max(1, (modelData / 100) * cava.height)
-                color: Colors.colFg4
+                color: Colors.colBg4
             }
         }
     }

@@ -192,6 +192,20 @@ Rectangle {
             }
         },
         State {
+            name: "expanded"
+            when: island.userExpanded
+            PropertyChanges {
+                island {
+                    width: 720
+                    height: 96
+                    radius: 48
+                }
+            }
+            PropertyChanges {
+                expandedContent.opacity: 1
+            }
+        },
+        State {
             name: "volume"
             when: volumeTimer.running
             PropertyChanges {
@@ -207,30 +221,16 @@ Rectangle {
         },
         State {
             name: "notification"
-            when: notificationTimer.running
+            when: notificationTimer.running && !Notifications.doNotDisturb
             PropertyChanges {
                 island {
                     width: 420
-                    height: 96
-                    radius: 48
+                    height: Math.max(72, (notificationContent.contentHeight + 32))
+                    radius: 28
                 }
             }
             PropertyChanges {
                 notificationContent.opacity: 1
-            }
-        },
-        State {
-            name: "expanded"
-            when: island.userExpanded
-            PropertyChanges {
-                island {
-                    width: 720
-                    height: 96
-                    radius: 48
-                }
-            }
-            PropertyChanges {
-                expandedContent.opacity: 1
             }
         },
         State {
@@ -239,7 +239,7 @@ Rectangle {
             PropertyChanges {
                 island {
                     height: 36
-                    width: collapsedContent.contentWidth + 96
+                    width: collapsedContent.contentWidth + 72
                     radius: 18
                 }
             }
@@ -339,7 +339,7 @@ Rectangle {
     NotificationView {
         id: notificationContent
         anchors.fill: parent
-        anchors.margins: 32
+        anchors.margins: 16
         opacity: 0
         visible: opacity > 0
         enabled: island.state === "notification"

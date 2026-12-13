@@ -121,11 +121,7 @@ Singleton {
     }
     function loopCycle() {
         if (activePlayer && activePlayer.loopSupported)
-            if (activePlayer.loopState < 2 ) {
-                activePlayer.loopState = activePlayer.loopState + 1;
-            } else {
-                activePlayer.loopState = 0
-            }
+          activePlayer.loopState = (activePlayer.loopState + 1) % 3
     }
 
     Timer {
