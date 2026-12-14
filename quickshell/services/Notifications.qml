@@ -50,7 +50,7 @@ Singleton {
         bodySupported: true
         bodyMarkupSupported: false
         imageSupported: true
-        actionsSupported: true
+        actionsSupported: false
 
         onNotification: (notif) => {
             root.appName = notif.appName || "";

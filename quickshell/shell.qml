@@ -37,9 +37,9 @@ ShellRoot {
     // `qs ipc call powermenu <toggle|open|close|isOpen>`.
     IpcHandler {
         target: "powermenu"
-        function toggle(): void { islandWindow.dynamicIsland.toggleModal("powermenu"); }
-        function open(): void { islandWindow.dynamicIsland.openModal("powermenu"); }
-        function close(): void { islandWindow.dynamicIsland.closeModal("powermenu"); }
+        function toggle(): void { islandWindow.dynamicIsland.toggleModal("powerMenu"); }
+        function open(): void { islandWindow.dynamicIsland.openModal("powerMenu"); }
+        function close(): void { islandWindow.dynamicIsland.closeModal("powerMenu"); }
         function isOpen(): bool { return islandWindow.dynamicIsland.powerMenuOpen; }
     }
 

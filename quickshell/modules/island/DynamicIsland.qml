@@ -2,6 +2,7 @@ import qs.services
 import qs.theme
 import qs.modules.launcher
 import qs.modules.wallpaper
+import qs.modules.island.views
 import qs.components
 import QtQuick
 
@@ -22,15 +23,22 @@ Rectangle {
     property string modal: ""
     // Modals take keyboard focus and dismiss on outside clicks.
     readonly property bool modalOpen: modal !== ""
-    readonly property bool launcherOpen: modal === "launcher"
-    readonly property bool wallpaperOpen: modal === "wallpaper"
-    readonly property bool powerMenuOpen: modal === "powermenu"
-    readonly property bool mediaOpen: modal === "media"
     property bool userExpanded: false
     property real availableWidth: 640
     property real availableHeight: 560
     property bool suppressHover: false
     property int margin: (islandHover.containsMouse || isExpanded) ? 24 : 16
+
+    readonly property var contentTargets: [
+        collapsedContent,
+        expandedContent,
+        notificationContent,
+        volumeContent,
+        launcherContent,
+        wallpaperContent,
+        powerContent,
+        mediaContent
+    ]
 
     Behavior on margin {
       NumberAnimation {
@@ -39,7 +47,7 @@ Rectangle {
       }
     }
 
-    property int notificationDuration: 5000
+    property int notificationDuration: 2500
     property int volumeDuration: 2000
     property real volumeLevel: 0
     property bool volumeMuted: false
@@ -137,7 +145,7 @@ Rectangle {
     states: [
         State {
             name: "launcher"
-            when: island.launcherOpen
+            when: modal === "launcher"
             PropertyChanges {
                 island {
                     width: Math.min(640, island.availableWidth)
@@ -150,8 +158,8 @@ Rectangle {
             }
         },
         State {
-            name: "powermenu"
-            when: island.powerMenuOpen
+            name: "powerMenu"
+            when: modal === "powerMenu"
             PropertyChanges {
                 island {
                     width: powerContent.contentWidth + 28
@@ -165,7 +173,7 @@ Rectangle {
         },
         State {
             name: "wallpaper"
-            when: island.wallpaperOpen
+            when: modal === "wallpaper" 
             PropertyChanges {
                 island {
                     width: Math.min(720, island.availableWidth)
@@ -179,7 +187,21 @@ Rectangle {
         },
         State {
             name: "media"
-            when: island.mediaOpen
+            when: modal === "media"
+            PropertyChanges {
+                island {
+                    width: Math.min(520, island.availableWidth)
+                    height: Math.min(380, island.availableHeight)
+                    radius: 28
+                }
+            }
+            PropertyChanges {
+                mediaContent.opacity: 1
+            }
+        },
+        State {
+            name: "controlCenter"
+            when: modal === "controlCenter"
             PropertyChanges {
                 island {
                     width: Math.min(520, island.availableWidth)
@@ -267,14 +289,14 @@ Rectangle {
             // clipped text and icons to flash at the edges.
             SequentialAnimation {
                 NumberAnimation {
-                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent, wallpaperContent, powerContent]
+                    targets: contentTargets
                     property: "opacity"
                     to: 0
                     duration: 80
                     easing.type: Easing.InQuad
                 }
                 NumberAnimation {
-                    targets: [collapsedContent, expandedContent, notificationContent, launcherContent, wallpaperContent, powerContent]
+                    targets: contentTargets
                     property: "opacity"
                     duration: 90
                     easing.type: Easing.OutQuad
@@ -299,17 +321,17 @@ Rectangle {
                 if (mouse.button === Qt.LeftButton) {
                     island.toggleExpand()
                 } else if (mouse.button === Qt.MiddleButton) {
-                    // Middle click action
+
                 } else if (mouse.button === Qt.RightButton) {
                     island.toggleModal("media")
                 }
             } else if (island.state === "expanded") {
                 if (mouse.button === Qt.LeftButton) {
-                    // Left click action
-                } else if (mouse.button === Qt.MiddleButton) {
-                    // Middle click action
-                } else if (mouse.button === Qt.RightButton) {
                     island.toggleExpand()
+                } else if (mouse.button === Qt.MiddleButton) {
+
+                } else if (mouse.button === Qt.RightButton) {
+
                 }
             }
         }
@@ -359,7 +381,7 @@ Rectangle {
     Launcher {
         id: launcherContent
         anchors.fill: parent
-        active: island.launcherOpen
+        active: modal === "launcher"
         opacity: 0
         visible: active || opacity > 0
         onCloseRequested: island.closeModal("launcher")
@@ -368,7 +390,7 @@ Rectangle {
     WallpaperView {
         id: wallpaperContent
         anchors.fill: parent
-        active: island.wallpaperOpen
+        active: modal === "wallpaper"
         opacity: 0
         visible: active || opacity > 0
         onCloseRequested: island.closeModal("wallpaper")
@@ -377,17 +399,17 @@ Rectangle {
     PowerView {
         id: powerContent
         anchors.fill: parent
-        active: island.powerMenuOpen
+        active: modal === "powerMenu"
         opacity: 0
         visible: active || opacity > 0
-        enabled: island.state === "powermenu"
-        onCloseRequested: island.closeModal("powermenu")
+        enabled: island.state === "powerMenu"
+        onCloseRequested: island.closeModal("powerMenu")
     }
 
     MediaView {
         id: mediaContent
         anchors.fill: parent
-        active: island.mediaOpen
+        active: modal === "media"
         opacity: 0
         visible: active || opacity > 0
         onCloseRequested: island.closeModal("media")

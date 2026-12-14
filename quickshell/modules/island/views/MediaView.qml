@@ -167,7 +167,7 @@ Item {
                                 clip: true
 
                                 AnimatedImage {
-                                    source: Qt.resolvedUrl("../../assets/bocchi.gif")
+                                    source: Qt.resolvedUrl("../../../assets/bocchi.gif")
                                     fillMode: Image.PreserveAspectCrop
                                     width: parent.width
                                     height: width * (implicitHeight / implicitWidth)
