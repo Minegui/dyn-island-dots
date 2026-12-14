@@ -189,7 +189,7 @@ Item {
 
                         Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
                         Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
-                        // 1. Lista de letras (aparece quando existem linhas carregadas)
+
                         ListView {
                             id: lyricsList
                             anchors.fill: parent
@@ -285,7 +285,6 @@ Item {
                             }
                         }
 
-                        // 2. Fallback centralizado (aparece quando não há letras ou está carregando)
                         Text {
                             anchors.centerIn: parent
                             width: parent.width - 32

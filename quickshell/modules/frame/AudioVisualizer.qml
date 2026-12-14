@@ -24,7 +24,7 @@ PanelWindow {
     Row {
         id: cava
 
-        property int barCount: 72
+        property int barCount: 48
         property int barWidth: 16
 
         spacing: Math.max(2, (view.width - (barCount * barWidth)) / (barCount - 1))
@@ -33,8 +33,6 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: -12
-
-        opacity: 0.6
 
         property bool isSubscribed: view.visible
 
@@ -55,7 +53,7 @@ PanelWindow {
                 radius: width / 2
                 anchors.bottom: parent.bottom
                 height: Math.max(1, (modelData / 100) * cava.height)
-                color: Colors.colBg4
+                color: Colors.colBg2
             }
         }
     }
