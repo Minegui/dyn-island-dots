@@ -113,6 +113,52 @@ Singleton {
             dev.connect();
     }
 
+    // `paired` exists in newer Quickshell; older versions call it `bonded`.
+    function isPaired(dev): bool {
+        if (!dev)
+            return false;
+        return dev.paired !== undefined ? !!dev.paired : !!dev.bonded;
+    }
+
+    // "connected" | "connecting" | "pairing" | "paired" | "available"
+    function deviceStatus(dev): string {
+        if (!dev)
+            return "available";
+        if (dev.pairing)
+            return "pairing";
+        if (dev.connected)
+            return "connected";
+        if (dev.state === BluetoothDeviceState.Connecting)
+            return "connecting";
+        return root.isPaired(dev) ? "paired" : "available";
+    }
+
+    // Material Symbols battery glyph for a 0..100 percentage.
+    function batteryIcon(pct: int): string {
+        if (pct < 0)
+            return "";
+        if (pct >= 95)
+            return "battery_full";
+        return "battery_" + Math.min(6, Math.floor(pct / 100 * 7)) + "_bar";
+    }
+
+    // Click action for a device row: disconnect / connect / pair (+ connect).
+    function activateDevice(dev): void {
+        if (!dev)
+            return;
+        if (dev.connected) {
+            dev.disconnect();
+        } else if (root.isPaired(dev)) {
+            dev.connect();
+        } else {
+            root._connectAfterPair[root.deviceKey(dev)] = true;
+            dev.pair();
+        }
+    }
+
+    // Devices we asked to pair; they are connected as soon as pairing succeeds.
+    property var _connectAfterPair: ({})
+
     function _checkBatteries(): void {
         const nextLow = {};
         const nextCritical = {};
@@ -173,7 +219,15 @@ Singleton {
         delegate: QtObject {
             required property var modelData
             readonly property bool isConnected: modelData ? modelData.connected : false
+            readonly property bool isPaired: root.isPaired(modelData)
             readonly property real rawBattery: modelData ? modelData.battery : -1
+            onIsPairedChanged: {
+                const key = root.deviceKey(modelData);
+                if (isPaired && root._connectAfterPair[key]) {
+                    delete root._connectAfterPair[key];
+                    modelData.connect();
+                }
+            }
             onIsConnectedChanged: root._checkBatteries()
             onRawBatteryChanged: root._checkBatteries()
         }

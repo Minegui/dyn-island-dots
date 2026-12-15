@@ -11,6 +11,11 @@ Item {
 
     property string icon: ""
     property string label: ""
+    // Optional second line (wide tiles only): e.g. a device name, plus a small
+    // status glyph/text on its right (e.g. battery icon + "80%").
+    property string subtitle: ""
+    property string statusIcon: ""
+    property string statusText: ""
     property bool checked: false
     property bool expandable: false
     property bool compact: false   // small tile: icon on top, label below
@@ -60,14 +65,51 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        Text {
+        ColumnLayout {
             Layout.fillWidth: true
-            text: tile.label
-            color: tile.fg
-            elide: Text.ElideRight
-            font.family: Fonts.sans
-            font.pixelSize: 14
-            font.weight: 600
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 0
+
+            Text {
+                Layout.fillWidth: true
+                text: tile.label
+                color: tile.fg
+                elide: Text.ElideRight
+                font.family: Fonts.sans
+                font.pixelSize: 14
+                font.weight: 600
+            }
+
+            RowLayout {
+                visible: tile.subtitle !== ""
+                Layout.fillWidth: true
+                spacing: 3
+
+                Text {
+                    Layout.fillWidth: true
+                    text: tile.subtitle
+                    color: Colors.alpha(tile.fg, 0.75)
+                    elide: Text.ElideRight
+                    font.family: Fonts.sans
+                    font.pixelSize: 11
+                }
+
+                Text {
+                    visible: tile.statusIcon !== ""
+                    text: tile.statusIcon
+                    color: Colors.alpha(tile.fg, 0.75)
+                    font.family: Fonts.symbols
+                    font.pixelSize: 14
+                }
+
+                Text {
+                    visible: tile.statusText !== ""
+                    text: tile.statusText
+                    color: Colors.alpha(tile.fg, 0.75)
+                    font.family: Fonts.sans
+                    font.pixelSize: 11
+                }
+            }
         }
 
         // Chevron has its own hit area so it doesn't trigger the toggle.

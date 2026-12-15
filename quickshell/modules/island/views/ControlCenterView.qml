@@ -175,12 +175,62 @@ Item {
             refreshBrightness();
             refreshGameMode();
             refreshNightMode();
+        } else {
+            // Always reopen on the main page.
+            drawerAnim.stop();
+            drawerProgress = 0;
+            Bluetooth.drawerOpen = false;
         }
+    }
+
+    // ---- Bluetooth drawer ------------------------------------------------
+    // Open/closed state lives in Bluetooth.drawerOpen. `drawerProgress` runs
+    // 0 -> 1 and morphs a rectangle from the Bluetooth tile to the whole view.
+    property real drawerProgress: 0
+    property rect _tileRect: Qt.rect(0, 0, 0, 0)
+    property color _tileColor: Colors.alpha(Colors.colBg0, 0.6)
+
+    function mix(a: color, b: color, t: real): color {
+        return Qt.rgba(a.r + (b.r - a.r) * t,
+                       a.g + (b.g - a.g) * t,
+                       a.b + (b.b - a.b) * t,
+                       a.a + (b.a - a.a) * t);
+    }
+
+    Connections {
+        target: Bluetooth
+
+        function onDrawerOpenChanged() {
+            if (Bluetooth.drawerOpen) {
+                // Remember where the tile is so the drawer grows out of it.
+                const pos = bluetoothTile.mapToItem(view, 0, 0);
+                view._tileRect = Qt.rect(pos.x, pos.y, bluetoothTile.width, bluetoothTile.height);
+                view._tileColor = Bluetooth.powered
+                    ? Colors.colBrightBlue
+                    : Colors.alpha(Colors.colBg0, 0.6);
+            } else {
+                Bluetooth.stopDiscovery();
+            }
+            drawerAnim.to = Bluetooth.drawerOpen ? 1 : 0;
+            drawerAnim.restart();
+        }
+    }
+
+    NumberAnimation {
+        id: drawerAnim
+        target: view
+        property: "drawerProgress"
+        duration: 320
+        easing.type: Easing.InOutCubic
     }
 
     // ---- Layout --------------------------------------------------------
     ColumnLayout {
         id: content
+
+        opacity: 1 - Math.min(1, view.drawerProgress * 2)
+        visible: opacity > 0
+        enabled: view.drawerProgress === 0
 
         anchors.top: parent.top
         anchors.left: parent.left
@@ -204,20 +254,23 @@ Item {
             spacing: 10
 
             ControlTile {
+                id: bluetoothTile
                 Layout.fillWidth: true
-                Layout.preferredWidth: 1
+                Layout.preferredWidth: 5   // a bit wider than PrintScreen: it carries the device name
                 icon: "bluetooth"
                 label: "Bluetooth"
                 expandable: true
                 checked: Bluetooth.powered
+                subtitle: Bluetooth.powered && Bluetooth.hasConnectedDevice ? Bluetooth.activeDeviceName : ""
+                statusIcon: Bluetooth.powered ? Bluetooth.batteryIcon(Bluetooth.activeBatteryPercent) : ""
+                statusText: Bluetooth.powered && Bluetooth.activeBatteryPercent >= 0 ? Bluetooth.activeBatteryPercent + "%" : ""
                 onToggled: Bluetooth.togglePower()
-                // TODO: show the device list (Bluetooth.devices / Bluetooth.drawerOpen)
                 onExpandRequested: Bluetooth.toggleDrawer()
             }
 
             ControlTile {
                 Layout.fillWidth: true
-                Layout.preferredWidth: 1
+                Layout.preferredWidth: 4
                 icon: "screenshot_region"
                 label: "PrintScreen"
                 expandable: true
@@ -326,6 +379,40 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // Bluetooth drawer: grows from the tile to fill the whole control center.
+    Rectangle {
+        id: drawer
+
+        readonly property real p: view.drawerProgress
+
+        visible: p > 0
+        clip: true
+        x: view._tileRect.x * (1 - p)
+        y: view._tileRect.y * (1 - p)
+        width: view._tileRect.width + (view.width - view._tileRect.width) * p
+        height: view._tileRect.height + (view.height - view._tileRect.height) * p
+        radius: 18 + 10 * p
+        color: view.mix(view._tileColor, Colors.alpha(Colors.colBg_h, 0.92), p)
+        border.width: 1
+        border.color: Colors.alpha(Colors.colBg0, 0.6 * p)
+
+        // Swallow clicks so nothing underneath reacts.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+
+        BluetoothPanel {
+            anchors.fill: parent
+            anchors.margins: 16
+            // Appears once the shape is mostly there, so it never reflows visibly.
+            opacity: Math.max(0, (drawer.p - 0.6) / 0.4)
+            visible: opacity > 0
+            enabled: Bluetooth.drawerOpen
+            onBackRequested: Bluetooth.drawerOpen = false
         }
     }
 }
