@@ -210,7 +210,7 @@ Rectangle {
             PropertyChanges {
                 island {
                     width: 400
-                    height: Math.max(480, controlCenterContent.contentHeight)
+                    height: Math.min(controlCenterContent.contentHeight, island.availableHeight)
                     radius: 28
                 }
             }
@@ -429,7 +429,7 @@ Rectangle {
         active: modal === "controlCenter"
         opacity: 0
         visible: active || opacity > 0
-        onCloseRequested: island.closeModal("controLCenter")
+        onCloseRequested: island.closeModal("controlCenter")
     }
 
     Timer {
