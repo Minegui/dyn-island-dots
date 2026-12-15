@@ -131,10 +131,14 @@ Item {
         id: screenshotDelay
         interval: 450   // island close animation is ~350ms
         onTriggered: {
-            // `-m active -m output` grabs the focused monitor without asking
-            // which one; plain `-m output` would make you click a monitor.
-            const args = view._shotMode === "output" ? "-m active -m output" : "-m region";
-            Quickshell.execDetached(["sh", "-c", "hyprshot " + args + " --raw | satty -f -"]);
+            if (view._shotMode === "output") {
+                Quickshell.execDetached(["sh", "-c", "hyprshot -m active -m output --raw | satty -f -"]);
+            } else {
+                Quickshell.execDetached(["sh", "-c",
+                    "g=$(slurp -d -b 14161799 -c fabd2fff -s 83a59833 -w 2) || exit 0; " +
+                    "sleep 0.2; grim -g \"$g\" -t ppm - | satty -f -"
+                ]);
+            }
         }
     }
 
@@ -170,7 +174,7 @@ Item {
     }
 
     function toggleGameMode(): void {
-        Quickshell.execDetached(["hyprctl", "eval", "toggle_game_mode()"]);
+        Quickshell.execDetached(["hyprctl", "eval", "ToggleGameMode()"]);
         // Turning it off does a `hyprctl reload`; give it a moment, then re-read.
         gameModeRefresh.restart();
     }

@@ -132,8 +132,16 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("ddcutil --bus 2 setvcp 10 + 10 --noverify"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("ddcutil --bus 2 setvcp 10 - 10 --noverify"), { locked = true, repeating = true })
+hl.bind(
+	"XF86MonBrightnessUp",
+	hl.dsp.exec_cmd("ddcutil --bus 2 setvcp 10 + 10 --noverify"),
+	{ locked = true, repeating = true }
+)
+hl.bind(
+	"XF86MonBrightnessDown",
+	hl.dsp.exec_cmd("ddcutil --bus 2 setvcp 10 - 10 --noverify"),
+	{ locked = true, repeating = true }
+)
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl --player=spotify,%any next"), { locked = true })
@@ -145,7 +153,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl --player=spotify,%any previo
 -- Game mode
 -- Global on purpose: the quickshell control center calls it with
 -- `hyprctl eval 'toggle_game_mode()'`.
-function toggle_game_mode()
+function ToggleGameMode()
 	local game_mode = (hl.get_config("animations.enabled") == false)
 
 	if game_mode then
@@ -184,4 +192,4 @@ function toggle_game_mode()
 	})
 end
 
-hl.bind("SUPER + F1", toggle_game_mode)
+hl.bind("SUPER + F1", ToggleGameMode)
