@@ -60,6 +60,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	match = { class = "com.gabm.satty" },
+	opacity = "1.0 override",
+	float = true,
+	center = true,
+})
+
+hl.window_rule({
 	match = { fullscreen_state_client = 1 },
 	opacity = "1.0 override",
 })

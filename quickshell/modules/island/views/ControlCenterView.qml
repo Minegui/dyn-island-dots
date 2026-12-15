@@ -115,12 +115,14 @@ Item {
         onExited: (exitCode, exitStatus) => view.nightMode = (exitCode === 0)
     }
 
-    // ---- Screenshot (hyprshot) -------------------------------------------
+    // ---- Screenshot (hyprshot + satty) -----------------------------------
+    // "region" = pick an area; "output" = the focused monitor, immediately.
     property string _shotMode: "region"
 
     // Close the island first so it isn't in the shot, then capture.
     function screenshot(mode: string): void {
         view._shotMode = mode;
+        view.shotMenuOpen = false;
         view.closeRequested();
         screenshotDelay.restart();
     }
@@ -128,12 +130,36 @@ Item {
     Timer {
         id: screenshotDelay
         interval: 450   // island close animation is ~350ms
-        onTriggered: Quickshell.execDetached([
-            "sh", "-c",
-            "hyprshot -m " + view._shotMode + " --raw | satty -f -"
-        ])
+        onTriggered: {
+            // `-m active -m output` grabs the focused monitor without asking
+            // which one; plain `-m output` would make you click a monitor.
+            const args = view._shotMode === "output" ? "-m active -m output" : "-m region";
+            Quickshell.execDetached(["sh", "-c", "hyprshot " + args + " --raw | satty -f -"]);
+        }
     }
 
+    // Small dropdown under the PrintScreen tile (full screen / region).
+    property bool shotMenuOpen: false
+    property real shotMenuProgress: 0
+    property rect _shotTileRect: Qt.rect(0, 0, 0, 0)
+    readonly property real shotMenuHeight: 2 * 44 + 8   // two rows + padding
+
+    onShotMenuOpenChanged: {
+        if (shotMenuOpen) {
+            const pos = screenshotTile.mapToItem(view, 0, 0);
+            view._shotTileRect = Qt.rect(pos.x, pos.y, screenshotTile.width, screenshotTile.height);
+        }
+        shotMenuAnim.to = shotMenuOpen ? 1 : 0;
+        shotMenuAnim.restart();
+    }
+
+    NumberAnimation {
+        id: shotMenuAnim
+        target: view
+        property: "shotMenuProgress"
+        duration: 220
+        easing.type: Easing.OutCubic
+    }
 
     // ---- Game mode (defined in hypr/modules/binds.lua) -------------------
     property bool gameMode: false
@@ -180,6 +206,9 @@ Item {
             drawerAnim.stop();
             drawerProgress = 0;
             Bluetooth.drawerOpen = false;
+            shotMenuAnim.stop();
+            shotMenuOpen = false;
+            shotMenuProgress = 0;
         }
     }
 
@@ -269,16 +298,17 @@ Item {
             }
 
             ControlTile {
+                id: screenshotTile
                 Layout.fillWidth: true
                 Layout.preferredWidth: 4
                 icon: "screenshot_region"
                 label: "PrintScreen"
                 expandable: true
+                expanded: view.shotMenuOpen
                 // Action-style tile: it never stays "checked".
-                // Click = select a region; chevron = whole screen (placeholder
-                // until there is a proper options menu).
+                // Click = region (default); chevron = small menu with both modes.
                 onToggled: view.screenshot("region")
-                onExpandRequested: view.screenshot("output")
+                onExpandRequested: view.shotMenuOpen = !view.shotMenuOpen
             }
         }
 
@@ -376,6 +406,99 @@ Item {
                         color: Colors.colFg4
                         font.family: Fonts.sans
                         font.pixelSize: 13
+                    }
+                }
+            }
+        }
+    }
+
+    // Closes the screenshot menu when clicking anywhere else.
+    MouseArea {
+        anchors.fill: parent
+        visible: view.shotMenuProgress > 0
+        enabled: view.shotMenuOpen
+        acceptedButtons: Qt.AllButtons
+        onClicked: view.shotMenuOpen = false
+    }
+
+    // Screenshot dropdown: opens right under the tile, over the rows below.
+    Rectangle {
+        id: shotMenu
+
+        readonly property real p: view.shotMenuProgress
+
+        visible: p > 0
+        clip: true
+        x: view._shotTileRect.x
+        y: view._shotTileRect.y + view._shotTileRect.height + 6
+        width: view._shotTileRect.width
+        height: view.shotMenuHeight * p
+        radius: 18
+        opacity: p
+        color: Colors.alpha(Colors.colBg0, 0.98)
+        border.width: 1
+        border.color: Colors.alpha(Colors.colBg0, 0.6)
+
+        // Fixed-height inner column so the rows don't squash while it grows.
+        ColumnLayout {
+            x: 4
+            y: 4
+            width: parent.width - 8
+            height: view.shotMenuHeight - 8
+            spacing: 0
+
+            Repeater {
+                model: [
+                    { icon: "fullscreen", label: "Tela inteira", mode: "output" },
+                    { icon: "screenshot_region", label: "Região", mode: "region" }
+                ]
+
+                delegate: Item {
+                    id: option
+
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 44
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 14
+                        color: optionArea.containsMouse ? Colors.alpha(Colors.colBg1, 0.4) : "transparent"
+
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        spacing: 10
+
+                        Text {
+                            text: option.modelData.icon
+                            color: Colors.colFg1
+                            font.family: Fonts.symbols
+                            font.pixelSize: 20
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: option.modelData.label
+                            color: Colors.colFg1
+                            elide: Text.ElideRight
+                            font.family: Fonts.sans
+                            font.pixelSize: 13
+                            font.weight: 600
+                        }
+                    }
+
+                    MouseArea {
+                        id: optionArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: view.screenshot(option.modelData.mode)
                     }
                 }
             }

@@ -18,6 +18,7 @@ Item {
     property string statusText: ""
     property bool checked: false
     property bool expandable: false
+    property bool expanded: false   // rotates the chevron (e.g. while a menu is open)
     property bool compact: false   // small tile: icon on top, label below
 
     signal toggled()
@@ -133,6 +134,9 @@ Item {
                 color: tile.fg
                 font.family: Fonts.symbols
                 font.pixelSize: 22
+                rotation: tile.expanded ? 90 : 0
+
+                Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             }
 
             MouseArea {
