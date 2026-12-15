@@ -2,6 +2,7 @@ import qs.services
 import qs.theme
 import qs.modules.launcher
 import qs.modules.wallpaper
+import qs.modules.controlcenter
 import qs.modules.island.views
 import qs.components
 import QtQuick
