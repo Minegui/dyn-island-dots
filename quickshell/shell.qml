@@ -16,39 +16,15 @@ ShellRoot {
 
     property bool isBarHidden: false
 
-    // External control surface: `qs ipc call launcher <toggle|open|close|isOpen>`.
     IpcHandler {
-        target: "launcher"
-        function toggle(): void { islandWindow.dynamicIsland.toggleModal("launcher"); }
-        function open(): void { islandWindow.dynamicIsland.openModal("launcher"); }
-        function close(): void { islandWindow.dynamicIsland.closeModal("launcher"); }
-        function isOpen(): bool { return islandWindow.dynamicIsland.launcherOpen; }
-    }
+        target: "modal"
 
-    // `qs ipc call wallpaper <toggle|open|close|isOpen>`.
-    IpcHandler {
-        target: "wallpaper"
-        function toggle(): void { islandWindow.dynamicIsland.toggleModal("wallpaper"); }
-        function open(): void { islandWindow.dynamicIsland.openModal("wallpaper"); }
-        function close(): void { islandWindow.dynamicIsland.closeModal("wallpaper"); }
-        function isOpen(): bool { return islandWindow.dynamicIsland.wallpaperOpen; }
-    }
+        readonly property var island: islandWindow.dynamicIsland
 
-    // `qs ipc call powermenu <toggle|open|close|isOpen>`.
-    IpcHandler {
-        target: "powermenu"
-        function toggle(): void { islandWindow.dynamicIsland.toggleModal("powerMenu"); }
-        function open(): void { islandWindow.dynamicIsland.openModal("powerMenu"); }
-        function close(): void { islandWindow.dynamicIsland.closeModal("powerMenu"); }
-        function isOpen(): bool { return islandWindow.dynamicIsland.powerMenuOpen; }
-    }
-
-    IpcHandler {
-        target: "media"
-        function toggle(): void { islandWindow.dynamicIsland.toggleModal("media"); }
-        function open(): void { islandWindow.dynamicIsland.openModal("media"); }
-        function close(): void { islandWindow.dynamicIsland.closeModal("media"); }
-        function isOpen(): bool { return islandWindow.dynamicIsland.mediaOpen; }
+        function toggle(name: string): void { island.toggleModal(name); }
+        function open(name: string): void { island.openModal(name); }
+        function close(name: string): void { island.closeModal(name); }
+        function isOpen(name: string): bool { return island.modal === name; }
     }
 
     FrameWindow {

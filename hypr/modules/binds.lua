@@ -5,9 +5,10 @@
 -- Set programs that you use
 local terminal = "kitty --single-instance"
 local fileManager = "pcmanfm"
-local menu = "qs ipc call launcher toggle"
-local wallpaperMenu = "qs ipc call wallpaper toggle"
-local powerMenu = "qs ipc call powermenu toggle"
+local menu = "qs ipc call modal toggle launcher"
+local wallpaperMenu = "qs ipc call modal toggle wallpaper"
+local powerMenu = "qs ipc call modal toggle powerMenu"
+local controlCenter = "qs ipc call modal toggle controlCenter"
 local browser = "zen-browser"
 
 ---------------------
@@ -55,6 +56,7 @@ hl.bind(mainMod .. " + Space", toggle_float)
 hl.bind(mainMod .. " + SUPER_L", hl.dsp.exec_cmd(menu), { release = true })
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(wallpaperMenu))
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(powerMenu))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(controlCenter))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))

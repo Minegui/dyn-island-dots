@@ -57,6 +57,7 @@ hl.config({
 			passes = 2,
 
 			xray = false,
+			proportional = true,
 
 			brightness = 0.8,
 			contrast = 2,

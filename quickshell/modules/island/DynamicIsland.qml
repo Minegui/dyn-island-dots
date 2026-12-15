@@ -37,7 +37,8 @@ Rectangle {
         launcherContent,
         wallpaperContent,
         powerContent,
-        mediaContent
+        mediaContent,
+        controlCenterContent
     ]
 
     Behavior on margin {
@@ -157,6 +158,7 @@ Rectangle {
                 launcherContent.opacity: 1
             }
         },
+
         State {
             name: "powerMenu"
             when: modal === "powerMenu"
@@ -171,6 +173,7 @@ Rectangle {
                 powerContent.opacity: 1
             }
         },
+
         State {
             name: "wallpaper"
             when: modal === "wallpaper" 
@@ -185,12 +188,13 @@ Rectangle {
                 wallpaperContent.opacity: 1
             }
         },
+
         State {
             name: "media"
             when: modal === "media"
             PropertyChanges {
                 island {
-                    width: Math.min(520, island.availableWidth)
+                    width: Math.min(540, island.availableWidth)
                     height: Math.min(380, island.availableHeight)
                     radius: 28
                 }
@@ -199,20 +203,22 @@ Rectangle {
                 mediaContent.opacity: 1
             }
         },
+
         State {
             name: "controlCenter"
             when: modal === "controlCenter"
             PropertyChanges {
                 island {
-                    width: Math.min(520, island.availableWidth)
-                    height: Math.min(380, island.availableHeight)
+                    width: 400
+                    height: Math.max(480, controlCenterContent.contentHeight)
                     radius: 28
                 }
             }
             PropertyChanges {
-                mediaContent.opacity: 1
+                controlCenterContent.opacity: 1
             }
         },
+
         State {
             name: "expanded"
             when: island.userExpanded
@@ -227,6 +233,7 @@ Rectangle {
                 expandedContent.opacity: 1
             }
         },
+
         State {
             name: "volume"
             when: volumeTimer.running
@@ -241,6 +248,7 @@ Rectangle {
                 volumeContent.opacity: 1
             }
         },
+
         State {
             name: "notification"
             when: notificationTimer.running && !Notifications.doNotDisturb
@@ -255,6 +263,7 @@ Rectangle {
                 notificationContent.opacity: 1
             }
         },
+
         State {
             name: "compact"
             when: true
@@ -321,9 +330,8 @@ Rectangle {
                 if (mouse.button === Qt.LeftButton) {
                     island.toggleExpand()
                 } else if (mouse.button === Qt.MiddleButton) {
-
                 } else if (mouse.button === Qt.RightButton) {
-                    island.toggleModal("media")
+                    island.toggleModal("controlCenter")
                 }
             } else if (island.state === "expanded") {
                 if (mouse.button === Qt.LeftButton) {
@@ -413,6 +421,15 @@ Rectangle {
         opacity: 0
         visible: active || opacity > 0
         onCloseRequested: island.closeModal("media")
+    }
+
+    ControlCenterView {
+        id: controlCenterContent 
+        anchors.fill: parent
+        active: modal === "controlCenter"
+        opacity: 0
+        visible: active || opacity > 0
+        onCloseRequested: island.closeModal("controLCenter")
     }
 
     Timer {
