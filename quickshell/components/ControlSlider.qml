@@ -30,6 +30,10 @@ Item {
         from: 0
         to: 1
         onMoved: root.moved(value)
+        hoverEnabled: enabled
+        HoverHandler {
+          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        }
 
         background: ClippingRectangle {
             width: slider.availableWidth

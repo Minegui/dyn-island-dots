@@ -135,7 +135,7 @@ Item {
                 Quickshell.execDetached(["sh", "-c", "hyprshot -m active -m output --raw | satty -f -"]);
             } else {
                 Quickshell.execDetached(["sh", "-c",
-                    "g=$(slurp -d -b 14161799 -c fabd2fff -s 83a59833 -w 2) || exit 0; " +
+                    "g=$(slurp -d -b 14161799 -c 83a598ff -w 2) || exit 0; " +
                     "sleep 0.2; grim -g \"$g\" -t ppm - | satty -f -"
                 ]);
             }

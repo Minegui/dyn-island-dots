@@ -9,6 +9,8 @@ ToolButton {
 
     property string accessibleLabel
     property string fallbackText: "×"
+    property color enabledColor: Colors.colBrightYellow
+    property color disabledColor: Colors.colFg3
 
     implicitWidth: 34
     implicitHeight: 34
@@ -20,7 +22,7 @@ ToolButton {
 
     contentItem: Text {
         text: Fonts.hasSymbols ? button.text : button.fallbackText
-        color: button.checked ? Colors.colBrightYellow : Colors.colFg3
+        color: button.checked ? enabledColor : disabledColor
         font.family: Fonts.hasSymbols ? Fonts.symbols : "Sans Serif"
         font.pixelSize: 21
         font.variableAxes: !Font.hasSymbols ? { "FILL": button.checked ? 1 : 0 } : undefined

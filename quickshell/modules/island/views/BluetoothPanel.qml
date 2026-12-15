@@ -97,6 +97,7 @@ ColumnLayout {
             fallbackText: "⟳"
             accessibleLabel: Bluetooth.discovering ? "Parar busca" : "Buscar dispositivos"
             enabled: Bluetooth.powered
+            enabledColor: Colors.colBrightBlue
             opacity: enabled ? 1 : 0.4
             checked: Bluetooth.discovering
             onClicked: Bluetooth.toggleDiscovery()
