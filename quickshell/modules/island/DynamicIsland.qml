@@ -50,6 +50,11 @@ Rectangle {
 
     property int notificationDuration: 2500
     property int volumeDuration: 2000
+    // These drive the "volume" / "notification" states instead of Timer.running:
+    // Timer.restart() briefly flips running to false, which made the island
+    // fall back to "compact" and replay the whole transition on every change.
+    property bool volumeVisible: false
+    property bool notificationVisible: false
     property real volumeLevel: 0
     property bool volumeMuted: false
 
@@ -82,12 +87,15 @@ Rectangle {
 
         volumeLevel = Math.max(0, value);
         volumeMuted = muted;
+        volumeVisible = true;
         volumeTimer.restart();
     }
 
     function dismissContext(): void {
         notificationTimer.stop();
         volumeTimer.stop();
+        notificationVisible = false;
+        volumeVisible = false;
         closeExpand();
     }
 
@@ -111,8 +119,10 @@ Rectangle {
 
         // Do not keep displaying the previous device's volume after a sink change.
         function onSinkChanged() {
-            if (volumeTimer)
+            if (volumeTimer) {
                 volumeTimer.stop();
+                island.volumeVisible = false;
+            }
         }
 
         function onAdjusted(volume, muted) {
@@ -124,6 +134,7 @@ Rectangle {
         target: Notifications
 
         function onShown() {
+            island.notificationVisible = true;
             notificationTimer.restart();
         }
     }
@@ -236,7 +247,7 @@ Rectangle {
 
         State {
             name: "volume"
-            when: volumeTimer.running
+            when: volumeVisible
             PropertyChanges {
                 island {
                     width: 230
@@ -251,7 +262,7 @@ Rectangle {
 
         State {
             name: "notification"
-            when: notificationTimer.running && !Notifications.doNotDisturb
+            when: notificationVisible && !Notifications.doNotDisturb
             PropertyChanges {
                 island {
                     width: 420
@@ -435,10 +446,12 @@ Rectangle {
     Timer {
         id: notificationTimer
         interval: Math.max(1, island.notificationDuration)
+        onTriggered: island.notificationVisible = false
     }
 
     Timer {
         id: volumeTimer
         interval: Math.max(1, island.volumeDuration)
+        onTriggered: island.volumeVisible = false
     }
 }
