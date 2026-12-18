@@ -33,6 +33,6 @@ ToolButton {
 
     background: Rectangle {
         radius: 10
-        color: button.hovered || button.down ? Colors.colBg2 : "transparent"
+        color: button.hovered || button.down ? Colors.colBg0 : "transparent"
     }
 }
