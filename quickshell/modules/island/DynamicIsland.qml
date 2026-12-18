@@ -138,6 +138,25 @@ Rectangle {
             island.notificationVisible = true;
             notificationTimer.restart();
         }
+
+        // An action was run from the popup: nothing left to show.
+        function onDismissed() {
+            notificationTimer.stop();
+            island.notificationVisible = false;
+        }
+    }
+
+    // Keep the popup up while the user is reading the expanded notification; when it is
+    // collapsed again the usual countdown starts over.
+    Connections {
+        target: notificationContent
+
+        function onExpandedChanged() {
+            if (notificationContent.expanded)
+                notificationTimer.stop();
+            else if (island.notificationVisible)
+                notificationTimer.restart();
+        }
     }
 
     color: Colors.alpha(Colors.colBg_h, 0.8)
@@ -267,7 +286,7 @@ Rectangle {
             PropertyChanges {
                 island {
                     width: 420
-                    height: Math.max(72, (notificationContent.contentHeight + 32))
+                    height: Math.min(Math.max(72, (notificationContent.contentHeight + 32)), island.availableHeight)
                     radius: 28
                 }
             }

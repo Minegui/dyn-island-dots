@@ -375,44 +375,11 @@ Item {
             onMoved: v => view.setBrightness(v)
         }
 
-        // Notifications panel (placeholder: history list goes here)
-        Rectangle {
+        // Notification history
+        NotificationPanel {
             Layout.fillWidth: true
-            Layout.preferredHeight: 220
+            Layout.preferredHeight: 280
             Layout.topMargin: 2
-            radius: 22
-            color: Colors.alpha(Colors.colBg0_h, 0.6)
-            border.color: Colors.alpha(Colors.colBg0, 0.6)
-            border.width: 1
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 16
-                spacing: 8
-
-                Text {
-                    text: "Notificações"
-                    color: Colors.colFg1
-                    font.family: Fonts.sans
-                    font.pixelSize: 16
-                    font.weight: 600
-                }
-
-                // TODO: Notifications service only keeps the last notification.
-                // Add a history model there and render it with a ListView here.
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Nenhuma notificação"
-                        color: Colors.colFg4
-                        font.family: Fonts.sans
-                        font.pixelSize: 13
-                    }
-                }
-            }
         }
     }
 
