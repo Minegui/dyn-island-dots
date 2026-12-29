@@ -146,16 +146,20 @@ Item {
                                     if (isSubscribed) Cava.subscribers = Math.max(0, Cava.subscribers - 1);
                                 }
 
+                                readonly property var values: isSubscribed ? Cava.bars(barCount) : []
+
                                 Repeater {
-                                    model: Cava.bars(miniCava.barCount)
+                                    model: miniCava.barCount
 
                                     Rectangle {
+                                        required property int index
+                                        readonly property real level: (miniCava.values[index] || 0) / 100
                                         width: 6
                                         radius: width / 2
                                         anchors.verticalCenter: parent.verticalCenter
-                                        height: Math.max(4, (modelData / 100) * miniCava.height)
+                                        height: Math.max(4, level * miniCava.height)
                                         color: Colors.colBrightBlue
-                                        opacity: 0.35 + (modelData / 100) * 0.65
+                                        opacity: 0.35 + level * 0.65
                                     }
                                 }
                             }

@@ -8,15 +8,17 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property int resolution: 48
-    property list<int> rawValues: Array(resolution).fill(0)
+    readonly property int resolution: 96
+    property var rawValues: Array(resolution).fill(0)
 
     property int subscribers: 0
+    property string lastFrame: ""
     readonly property bool active: Media.isPlaying || subscribers > 0
 
     onActiveChanged: {
         if (!active) {
-            root.rawValues = Array(root.barCount).fill(0);
+            root.lastFrame = "";
+            root.rawValues = Array(root.resolution).fill(0);
         }
     }
     
@@ -52,7 +54,8 @@ Singleton {
 
         stdout: SplitParser {
             onRead: data => {
-                if (root.subscribers <= 0) return;
+                if (root.subscribers <= 0 || data === root.lastFrame) return;
+                root.lastFrame = data;
 
                 const parts = data.trim().split(";");
                 if (parts.length >= root.resolution) {

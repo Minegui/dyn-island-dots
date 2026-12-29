@@ -24,7 +24,7 @@ PanelWindow {
     Row {
         id: cava
 
-        property int barCount: 48
+        property int barCount: 96
         property int barWidth: 16
 
         spacing: Math.max(2, (view.width - (barCount * barWidth)) / (barCount - 1))
@@ -45,15 +45,20 @@ PanelWindow {
             if (isSubscribed) Cava.subscribers = Math.max(0, Cava.subscribers - 1);
         }
 
+        readonly property var values: isSubscribed ? Cava.bars(barCount) : []
+
         Repeater {
-            model: cava.isSubscribed ? Cava.bars(cava.barCount) : []
+            model: cava.barCount
 
             Rectangle {
+                required property int index
+                readonly property real level: (cava.values[index] || 0) / 100
                 width: cava.barWidth
                 radius: width / 2
                 anchors.bottom: parent.bottom
-                height: Math.max(1, (modelData / 100) * cava.height)
-                color: Colors.colBg2
+                height: Math.max(1, ((cava.values[index] || 0) / 100) * cava.height)
+                color: Colors.colBrightBlue
+                opacity: 0.35 + level * 0.65
             }
         }
     }
