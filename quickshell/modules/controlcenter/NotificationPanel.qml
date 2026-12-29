@@ -204,8 +204,11 @@ Rectangle {
                                 }
 
                                 // Small expand/collapse button, only when there is more to show.
+                                // Hidden with opacity, not `visible`: canExpand depends on
+                                // bodyText.truncated, so it must not change the layout.
                                 IconButton {
-                                    visible: entry.canExpand
+                                    opacity: entry.canExpand ? 1 : 0
+                                    enabled: entry.canExpand
                                     text: entry.expanded ? "expand_less" : "expand_more"
                                     fallbackText: entry.expanded ? "▴" : "▾"
                                     accessibleLabel: entry.expanded ? "Recolher" : "Expandir"
