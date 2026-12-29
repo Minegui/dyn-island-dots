@@ -60,6 +60,12 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	-- prevent opacity stacking
+	match = { class = "helium" },
+	opacity = "1.0 override",
+})
+
+hl.window_rule({
 	match = { class = "com.gabm.satty" },
 	opacity = "1.0 override",
 	float = true,

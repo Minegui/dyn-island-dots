@@ -15,10 +15,6 @@ ToolButton {
     implicitWidth: 34
     implicitHeight: 34
     focusPolicy: Qt.NoFocus
-    Accessible.name: accessibleLabel
-    ToolTip.visible: hovered
-    ToolTip.text: accessibleLabel
-    ToolTip.delay: 600
 
     contentItem: Text {
         text: Fonts.hasSymbols ? button.text : button.fallbackText
