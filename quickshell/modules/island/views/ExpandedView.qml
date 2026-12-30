@@ -26,6 +26,9 @@ Item {
             width: ringSize
             height: ringSize
 
+
+            scale: coverArea.containsMouse ? 0.95 : 1.0
+
             Rectangle {
                 anchors.centerIn: parent
 
@@ -142,6 +145,10 @@ Item {
                     pixelSize: 10
                     weight: 600
                 }
+            }
+
+            Behavior on scale {
+                NumberAnimation { duration: 150; easing.type: Easing.OutQuad }
             }
         }
 
