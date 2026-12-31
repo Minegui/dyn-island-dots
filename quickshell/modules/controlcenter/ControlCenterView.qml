@@ -1,10 +1,7 @@
 import qs.services
 import qs.components
 import qs.theme
-import Quickshell
-import Quickshell.Io
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 
 Item {
@@ -18,131 +15,14 @@ Item {
     enabled: active
     clip: true
 
-    // ---- Brightness (ddcutil, VCP feature 0x10) ------------------------
-    // Same bus as the XF86MonBrightness binds in hypr/modules/binds.lua.
-    property int ddcBus: 2
-    property real brightness: 1.0
-    property int brightnessMax: 100
-    property int _pendingBrightness: -1
-
-    function refreshBrightness(): void {
-        if (!brightnessRead.running)
-            brightnessRead.running = true;
-    }
-
-    // ddcutil is slow (~1s per call), so dragging only updates the UI
-    // immediately and the real write is debounced.
-    function setBrightness(value: real): void {
-        view.brightness = value;
-        view._pendingBrightness = Math.round(value * view.brightnessMax);
-        brightnessDebounce.restart();
-    }
-
-    function _flushBrightness(): void {
-        if (view._pendingBrightness < 0 || brightnessWrite.running)
-            return;
-        brightnessWrite.command = [
-            "ddcutil", "--bus", String(view.ddcBus),
-            "setvcp", "10", String(view._pendingBrightness), "--noverify"
-        ];
-        view._pendingBrightness = -1;
-        brightnessWrite.running = true;
-    }
-
-    Timer {
-        id: brightnessDebounce
-        interval: 250
-        onTriggered: view._flushBrightness()
-    }
-
-    // `ddcutil getvcp 10 -t` prints: "VCP 10 C <current> <max>"
-    Process {
-        id: brightnessRead
-        command: ["ddcutil", "--bus", String(view.ddcBus), "getvcp", "10", "-t"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const parts = text.trim().split(/\s+/);
-                if (parts.length >= 5 && parts[0] === "VCP") {
-                    const cur = parseInt(parts[3]);
-                    const max = parseInt(parts[4]);
-                    if (!isNaN(cur) && !isNaN(max) && max > 0) {
-                        view.brightnessMax = max;
-                        // Don't fight the user while they are dragging.
-                        if (!brightnessDebounce.running && view._pendingBrightness < 0)
-                            view.brightness = cur / max;
-                    }
-                }
-            }
-        }
-    }
-
-    Process {
-        id: brightnessWrite
-        // If the slider moved again during the write, send the latest value.
-        onRunningChanged: if (!running) view._flushBrightness()
-    }
-
-    // ---- Night mode (hyprsunset) ----------------------------------------
-    property bool nightMode: false
-    property int nightTemperature: 5500   // Kelvin; lower = warmer
-
-    function refreshNightMode(): void {
-        if (!nightModeRead.running)
-            nightModeRead.running = true;
-    }
-
-    // hyprsunset is started on demand and stopped with pkill (which resets
-    // the screen to normal). If you already launch it from autostart, tell me
-    // and this should switch to `hyprctl hyprsunset ...` instead.
-    function toggleNightMode(): void {
-        if (view.nightMode)
-            Quickshell.execDetached(["pkill", "-x", "hyprsunset"]);
-        else
-            Quickshell.execDetached(["hyprsunset", "-t", String(view.nightTemperature)]);
-        nightModeRefresh.restart();
-    }
-
-    Timer {
-        id: nightModeRefresh
-        interval: 400
-        onTriggered: view.refreshNightMode()
-    }
-
-    // pgrep exits with 0 when a hyprsunset process exists.
-    Process {
-        id: nightModeRead
-        command: ["pgrep", "-x", "hyprsunset"]
-        onExited: (exitCode, exitStatus) => view.nightMode = (exitCode === 0)
-    }
-
-    // ---- Screenshot (hyprshot + satty) -----------------------------------
-    // "region" = pick an area; "output" = the focused monitor, immediately.
-    property string _shotMode: "region"
-
+    // ---- Screenshot menu ------------------------------------------------
     // Close the island first so it isn't in the shot, then capture.
     function screenshot(mode: string): void {
-        view._shotMode = mode;
         view.shotMenuOpen = false;
         view.closeRequested();
-        screenshotDelay.restart();
+        Screenshot.capture(mode);
     }
 
-    Timer {
-        id: screenshotDelay
-        interval: 450   // island close animation is ~350ms
-        onTriggered: {
-            if (view._shotMode === "output") {
-                Quickshell.execDetached(["sh", "-c", "hyprshot -m active -m output --raw | satty -f -"]);
-            } else {
-                Quickshell.execDetached(["sh", "-c",
-                    "g=$(slurp -d -b 14161799 -c 83a598ff -w 2) || exit 0; " +
-                    "sleep 0.2; grim -g \"$g\" -t ppm - | satty -f -"
-                ]);
-            }
-        }
-    }
-
-    // Small dropdown under the PrintScreen tile (full screen / region).
     property bool shotMenuOpen: false
     property real shotMenuProgress: 0
     property rect _shotTileRect: Qt.rect(0, 0, 0, 0)
@@ -165,46 +45,11 @@ Item {
         easing.type: Easing.OutCubic
     }
 
-    // ---- Game mode (defined in hypr/modules/binds.lua) -------------------
-    property bool gameMode: false
-
-    function refreshGameMode(): void {
-        if (!gameModeRead.running)
-            gameModeRead.running = true;
-    }
-
-    function toggleGameMode(): void {
-        Quickshell.execDetached(["hyprctl", "eval", "ToggleGameMode()"]);
-        // Turning it off does a `hyprctl reload`; give it a moment, then re-read.
-        gameModeRefresh.restart();
-    }
-
-    Timer {
-        id: gameModeRefresh
-        interval: 600
-        onTriggered: view.refreshGameMode()
-    }
-
-    // Game mode is on when animations are disabled (same check as binds.lua).
-    Process {
-        id: gameModeRead
-        command: ["hyprctl", "getoption", "animations:enabled", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    view.gameMode = JSON.parse(text).bool === false;
-                } catch (e) {
-                    console.warn("ControlCenter: could not read animations:enabled:", e);
-                }
-            }
-        }
-    }
-
     onActiveChanged: {
         if (active) {
-            refreshBrightness();
-            refreshGameMode();
-            refreshNightMode();
+            Brightness.refresh();
+            GameMode.refresh();
+            NightMode.refresh();
         } else {
             // Always reopen on the main page.
             drawerAnim.stop();
@@ -338,8 +183,8 @@ Item {
                 compact: true
                 icon: "nightlight"
                 label: "Modo Noturno"
-                checked: view.nightMode
-                onToggled: view.toggleNightMode()
+                checked: NightMode.nightMode
+                onToggled: NightMode.toggle()
             }
 
             ControlTile {
@@ -348,8 +193,8 @@ Item {
                 compact: true
                 icon: "sports_esports"
                 label: "Modo Gamer"
-                checked: view.gameMode
-                onToggled: view.toggleGameMode()
+                checked: GameMode.gameMode
+                onToggled: GameMode.toggle()
             }
         }
 
@@ -357,10 +202,11 @@ Item {
         ControlSlider {
             Layout.fillWidth: true
             readonly property var icons: ["volume_mute", "volume_down", "volume_up"]
+            readonly property real volume: Audio.sink && Audio.sink.audio ? Math.min(1, Audio.sink.audio.volume) : 0
 
-            icon: icons[Math.min(Math.floor(Audio.sink.audio.volume * 3), icons.length - 1)]
+            icon: icons[Math.min(Math.floor(volume * 3), icons.length - 1)]
             label: "Áudio"
-            value: Audio.sink && Audio.sink.audio ? Math.min(1, Audio.sink.audio.volume) : 0
+            value: volume
             onMoved: v => {
                 if (Audio.sink && Audio.sink.audio)
                     Audio.sink.audio.volume = v;
@@ -369,10 +215,14 @@ Item {
 
         ControlSlider {
             Layout.fillWidth: true
-            icon: "brightness_6"
+
+            readonly property var icons: ["brightness_empty", "brightness_4", "brightness_5", "brightness_6", "brightness_7", ]
+            readonly property real brightness: Brightness.brightness
+
+            icon: icons[Math.min(Math.floor(brightness * icons.length),icons.length - 1)]
             label: "Brilho"
-            value: view.brightness
-            onMoved: v => view.setBrightness(v)
+            value: Brightness.brightness
+            onMoved: v => Brightness.setBrightness(v)
         }
 
         // Notification history

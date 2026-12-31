@@ -27,6 +27,13 @@ ShellRoot {
         function isOpen(name: string): bool { return island.modal === name; }
     }
 
+    IpcHandler {
+        target: "brightness"
+
+        function adjust(delta: int): void { Brightness.adjust(delta); }
+        function refresh(): void { Brightness.refresh(); }
+    }
+
     FrameWindow {
         id: frameWindow
     }

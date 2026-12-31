@@ -28,7 +28,7 @@ PanelWindow {
     color: "transparent"
 
     mask: Region {
-        item: !window.visible ? null : (island.modalOpen || island.state === "expanded") ? outsideDismiss : island.state !== "volume" ? island : null
+        item: !window.visible ? null : (island.modalOpen || island.state === "expanded") ? outsideDismiss : (island.state !== "volume" && island.state !== "brightness") ? island : null
         radius: island.isExpanded ? 0 : island.radius
     }
 

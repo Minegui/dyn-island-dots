@@ -136,12 +136,12 @@ hl.bind(
 )
 hl.bind(
 	"XF86MonBrightnessUp",
-	hl.dsp.exec_cmd("ddcutil --bus 2 setvcp 10 + 10 --noverify"),
+	hl.dsp.exec_cmd("qs ipc call brightness adjust 10"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86MonBrightnessDown",
-	hl.dsp.exec_cmd("ddcutil --bus 2 setvcp 10 - 10 --noverify"),
+	hl.dsp.exec_cmd("qs ipc call brightness adjust -10"),
 	{ locked = true, repeating = true }
 )
 

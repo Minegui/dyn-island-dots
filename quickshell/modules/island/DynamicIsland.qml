@@ -17,7 +17,7 @@ Rectangle {
     }
 
     // Expose interaction state separately from the island's animated geometry.
-    readonly property bool isExpanded: state !== "" && state !== "compact" && state !== "volume"
+    readonly property bool isExpanded: state !== "" && state !== "compact" && state !== "volume" && state !== "brightness"
     // Name of the open modal ("launcher", "wallpaper", "powermenu", ...) or "" when none is open.
     // Only one modal can be open at a time. To add a new one: add a State, a View below,
     // and an IpcHandler in shell.qml; no new open/close/toggle functions are needed.
@@ -35,6 +35,7 @@ Rectangle {
         expandedContent,
         notificationContent,
         volumeContent,
+        brightnessContent,
         launcherContent,
         wallpaperContent,
         powerContent,
@@ -51,13 +52,16 @@ Rectangle {
 
     property int notificationDuration: 2500
     property int volumeDuration: 2000
-    // These drive the "volume" / "notification" states instead of Timer.running:
+    property int brightnessDuration: 2000
+    // These drive the OSD / "notification" states instead of Timer.running:
     // Timer.restart() briefly flips running to false, which made the island
     // fall back to "compact" and replay the whole transition on every change.
     property bool volumeVisible: false
+    property bool brightnessVisible: false
     property bool notificationVisible: false
     property real volumeLevel: 0
     property bool volumeMuted: false
+    property real brightnessLevel: 0
 
     function openModal(name: string): void {
         dismissContext();
@@ -92,11 +96,23 @@ Rectangle {
         volumeTimer.restart();
     }
 
+    // Brightness is normalized 0..1.
+    function showBrightness(value: real): void {
+        if (!isFinite(value))
+            return;
+
+        brightnessLevel = Math.max(0, Math.min(1, value));
+        brightnessVisible = true;
+        brightnessTimer.restart();
+    }
+
     function dismissContext(): void {
         notificationTimer.stop();
         volumeTimer.stop();
+        brightnessTimer.stop();
         notificationVisible = false;
         volumeVisible = false;
+        brightnessVisible = false;
         closeExpand();
     }
 
@@ -128,6 +144,14 @@ Rectangle {
 
         function onAdjusted(volume, muted) {
             island.showVolume(volume, muted);
+        }
+    }
+
+    Connections {
+        target: Brightness
+
+        function onAdjusted(value) {
+            island.showBrightness(value);
         }
     }
 
@@ -172,8 +196,8 @@ Rectangle {
     border.color: Colors.alpha(Colors.colBg0, 0.6)
     border.width: 1
 
-    // The first matching `when` wins: launcher > wallpaper > volume > notification > hover > compact.
-    // Add future contexts above the hover and compact fallback states.
+    // The first matching `when` wins: modals > expanded > volume > brightness > notification > compact.
+    // Add future contexts above the compact fallback state.
     states: [
         State {
             name: "launcher"
@@ -262,6 +286,21 @@ Rectangle {
             }
             PropertyChanges {
                 expandedContent.opacity: 1
+            }
+        },
+
+        State {
+            name: "brightness"
+            when: brightnessVisible
+            PropertyChanges {
+                island {
+                    width: 230
+                    height: 36
+                    radius: 18
+                }
+            }
+            PropertyChanges {
+                brightnessContent.opacity: 1
             }
         },
 
@@ -417,6 +456,16 @@ Rectangle {
         enabled: island.state === "volume"
     }
 
+    BrightnessView {
+        id: brightnessContent
+        anchors.fill: parent
+        anchors.margins: 16
+        level: island.brightnessLevel
+        opacity: 0
+        visible: opacity > 0
+        enabled: island.state === "brightness"
+    }
+
     Launcher {
         id: launcherContent
         anchors.fill: parent
@@ -473,5 +522,11 @@ Rectangle {
         id: volumeTimer
         interval: Math.max(1, island.volumeDuration)
         onTriggered: island.volumeVisible = false
+    }
+
+    Timer {
+        id: brightnessTimer
+        interval: Math.max(1, island.brightnessDuration)
+        onTriggered: island.brightnessVisible = false
     }
 }
